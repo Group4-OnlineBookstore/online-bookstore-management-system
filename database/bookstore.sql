@@ -33,6 +33,7 @@ CREATE TABLE books (
  category VARCHAR(100) DEFAULT NULL,
  year_published YEAR DEFAULT NULL,
  description TEXT DEFAULT NULL,
+ book_image VARCHAR(255) DEFAULT NULL,
  stock_quantity INT NOT NULL DEFAULT 0,
  PRIMARY KEY (book_id),
  KEY idx_books_title (title),
