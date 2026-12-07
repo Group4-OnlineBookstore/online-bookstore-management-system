@@ -1,0 +1,146 @@
+/* ==========================================
+   BOOKHAVEN - CLASSIC HEADER
+========================================== */
+
+.site-header {
+    background: var(--surface);
+    border-bottom: 3px double var(--accent);
+}
+
+.header-container {
+    width: 90%;
+    max-width: 1200px;
+    min-height: 100px;
+    margin: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+}
+
+/* Logo */
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+.logo-mark {
+    width: 39px;
+    height: 39px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--accent);
+    color: var(--primary);
+
+    font-family: var(--font-heading);
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.logo-name {
+    font-family: var(--font-heading);
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+/* Search */
+
+.header-search {
+    display: flex;
+    flex: 1;
+    max-width: 480px;
+    height: 43px;
+}
+
+.header-search input {
+    width: 100%;
+    min-width: 0;
+
+    border: 1px solid #B9A78D;
+    border-right: none;
+    border-radius: 3px 0 0 3px;
+
+    background: #FFFCF6;
+    font-family: var(--font-body);
+    font-size: 13px;
+}
+
+.header-search button {
+    padding: 0 20px;
+
+    border: 1px solid var(--primary);
+    border-radius: 0 3px 3px 0;
+
+    background: var(--primary);
+    color: white;
+
+    font-family: var(--font-body);
+    font-size: 12px;
+    letter-spacing: 0.5px;
+}
+
+.header-search button:hover {
+    background: var(--primary-dark);
+}
+
+/* Actions */
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 23px;
+}
+
+.header-actions a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+
+    transition: color 0.2s ease;
+}
+
+.header-actions a:hover {
+    color: var(--primary);
+}
+
+.cart-link svg {
+    color: var(--primary);
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .header-container {
+        padding: 17px 0;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .logo-name {
+        font-size: 23px;
+    }
+
+    .header-search {
+        order: 3;
+        flex-basis: 100%;
+        max-width: none;
+    }
+
+    .header-actions {
+        gap: 15px;
+        margin-left: auto;
+    }
+}

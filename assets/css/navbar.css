@@ -1,0 +1,74 @@
+/* ==========================================
+   BOOKHAVEN - CLASSIC NAVIGATION
+========================================== */
+
+.main-navbar {
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+}
+
+.navbar-container {
+    width: 90%;
+    max-width: 1200px;
+    min-height: 54px;
+    margin: auto;
+
+    display: flex;
+    align-items: center;
+    gap: 38px;
+}
+
+.navbar-container a {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+
+    color: var(--text-primary);
+
+    font-family: var(--font-heading);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
+    transition: color 0.2s ease;
+}
+
+.navbar-container a:hover {
+    color: var(--primary);
+}
+
+.navbar-container a::after {
+    content: "";
+
+    position: absolute;
+    bottom: 9px;
+    left: 0;
+
+    width: 0;
+    height: 1px;
+
+    background: var(--accent);
+    transition: width 0.25s ease;
+}
+
+.navbar-container a:hover::after {
+    width: 100%;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+    .navbar-container {
+        flex-wrap: wrap;
+        gap: 5px 22px;
+        padding: 8px 0;
+    }
+
+    .navbar-container a {
+        min-height: 35px;
+        font-size: 11px;
+    }
+}

@@ -1,0 +1,512 @@
+/* ==================================================
+   BOOKHAVEN - GLOBAL DESIGN SYSTEM
+   Classic Literary / Heritage Bookstore Theme
+================================================== */
+
+
+/* ==================================================
+   1. GOOGLE FONTS
+================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap');
+
+
+/* ==================================================
+   2. CSS VARIABLES
+================================================== */
+
+:root {
+
+    /* Main Colours */
+
+    --background: #F6EFE2;
+    --surface: #FFFCF6;
+    --surface-alt: #EFE4D2;
+
+    /* Primary Colours */
+
+    --primary: #6B1F2A;
+    --primary-dark: #50151E;
+
+    /* Accent Colours */
+
+    --accent: #B08D57;
+    --accent-light: #D7BE91;
+
+    /* Text Colours */
+
+    --text-primary: #2B2118;
+    --text-secondary: #756657;
+
+    /* Footer */
+
+    --footer: #2A1E17;
+
+    /* Borders and Shadows */
+
+    --border: #D9CBB6;
+
+    --shadow:
+        0 4px 14px rgba(43, 33, 24, 0.08);
+
+    /* Typography */
+
+    --font-heading: 'Playfair Display', Georgia, serif;
+    --font-body: 'Lora', Georgia, serif;
+
+    /* Layout */
+
+    --container-width: 1200px;
+
+    --radius: 3px;
+}
+
+
+/* ==================================================
+   3. GLOBAL RESET
+================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+
+    display: flex;
+    flex-direction: column;
+
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.75;
+
+    background-color: var(--background);
+    color: var(--text-primary);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+
+/* ==================================================
+   4. SHARED CONTAINER
+================================================== */
+
+.container {
+    width: 90%;
+    max-width: var(--container-width);
+    margin: 0 auto;
+}
+
+.page-main {
+    flex: 1;
+    width: 100%;
+}
+
+
+/* ==================================================
+   5. BOOKHAVEN HERO SECTION
+================================================== */
+
+.welcome-section {
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+
+    width: 100%;
+    min-height: 480px;
+
+    display: flex;
+    align-items: center;
+
+    background-color: var(--background);
+
+    border-bottom: 1px solid var(--accent);
+}
+
+
+/* ==================================================
+   6. HERO BACKGROUND IMAGE
+================================================== */
+
+.welcome-section::before {
+
+    content: "";
+
+    position: absolute;
+    z-index: -2;
+
+    /* Extend image beyond section to avoid blur edges */
+    inset: -15px;
+
+    background-image:
+        url('../images/hero-library.png');
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    /* Background blur effect */
+    filter: blur(2px);
+
+    /* Prevent transparent edges */
+    transform: scale(1.03);
+}
+
+
+/* ==================================================
+   7. HERO BACKGROUND OVERLAY
+================================================== */
+
+.welcome-section::after {
+
+    content: "";
+
+    position: absolute;
+    z-index: -1;
+
+    inset: 0;
+
+    /* Warm parchment overlay */
+
+    background:
+        linear-gradient(
+            90deg,
+            rgba(246, 239, 226, 0.68) 0%,
+            rgba(246, 239, 226, 0.55) 50%,
+            rgba(246, 239, 226, 0.38) 100%
+        );
+}
+
+
+/* ==================================================
+   8. HERO CONTENT
+================================================== */
+
+.welcome-content {
+
+    position: relative;
+    z-index: 1;
+
+    width: 90%;
+    max-width: var(--container-width);
+
+    margin: 0 auto;
+
+    padding: 65px 0;
+}
+
+
+/* ==================================================
+   9. HERO WELCOME LABEL
+================================================== */
+
+.welcome-label {
+
+    display: inline-block;
+
+    margin-bottom: 20px;
+
+    color: var(--accent);
+
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+
+/* ==================================================
+   10. HERO MAIN HEADING
+================================================== */
+
+.welcome-content h1 {
+
+    max-width: 680px;
+
+    margin-bottom: 20px;
+
+    color: var(--primary-dark);
+
+    font-family: var(--font-heading);
+    font-size: clamp(38px, 4vw, 55px);
+
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+
+/* ==================================================
+   11. HERO DESCRIPTION
+================================================== */
+
+.welcome-content p {
+
+    max-width: 560px;
+
+    color: var(--text-secondary);
+
+    font-family: var(--font-body);
+    font-size: 16px;
+
+    line-height: 1.9;
+}
+
+
+/* ==================================================
+   12. DECORATIVE GOLD DIVIDER
+================================================== */
+
+.gold-divider {
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    max-width: 250px;
+
+    margin: 25px 0;
+
+    color: var(--accent);
+}
+
+.gold-divider::before,
+.gold-divider::after {
+
+    content: "";
+
+    height: 1px;
+
+    flex: 1;
+
+    background: var(--accent);
+}
+
+.gold-divider span {
+
+    font-size: 13px;
+}
+
+
+/* ==================================================
+   13. HERO BUTTON CONTAINER
+================================================== */
+
+.welcome-buttons {
+
+    display: flex;
+    align-items: center;
+
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin-top: 28px;
+}
+
+
+/* ==================================================
+   14. SHARED BUTTON STYLES
+================================================== */
+
+.btn-primary,
+.btn-outline {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 12px 22px;
+
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+
+    letter-spacing: 1px;
+    text-transform: uppercase;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+/* Primary Button */
+
+.btn-primary {
+
+    background-color: var(--primary);
+    color: #FFFCF6;
+}
+
+.btn-primary:hover {
+
+    background-color: var(--primary-dark);
+    border-color: var(--primary-dark);
+}
+
+
+/* Outline Button */
+
+.btn-outline {
+
+    background-color: rgba(255, 252, 246, 0.45);
+    color: var(--primary);
+}
+
+.btn-outline:hover {
+
+    background-color: var(--primary);
+    color: #FFFCF6;
+}
+
+
+/* ==================================================
+   15. SHARED FORM ELEMENTS
+================================================== */
+
+input,
+select,
+textarea {
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    padding: 11px 13px;
+
+    background-color: var(--surface);
+    color: var(--text-primary);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+
+    outline: 2px solid var(--accent-light);
+    border-color: var(--accent);
+}
+
+
+/* ==================================================
+   16. RESPONSIVE DESIGN - TABLET
+================================================== */
+
+@media (max-width: 768px) {
+
+    .welcome-section {
+
+        min-height: 420px;
+    }
+
+    .welcome-section::before {
+
+        background-position: 60% center;
+    }
+
+    .welcome-section::after {
+
+        background:
+            linear-gradient(
+                90deg,
+                rgba(246, 239, 226, 0.78) 0%,
+                rgba(246, 239, 226, 0.65) 60%,
+                rgba(246, 239, 226, 0.48) 100%
+            );
+    }
+
+    .welcome-content {
+
+        width: 92%;
+
+        padding: 50px 0;
+    }
+
+    .welcome-content h1 {
+
+        font-size: 38px;
+    }
+
+    .welcome-content p {
+
+        font-size: 15px;
+    }
+}
+
+
+/* ==================================================
+   17. RESPONSIVE DESIGN - MOBILE
+================================================== */
+
+@media (max-width: 480px) {
+
+    .welcome-section {
+
+        min-height: 400px;
+    }
+
+    .welcome-content {
+
+        width: 92%;
+
+        padding: 40px 0;
+    }
+
+    .welcome-label {
+
+        font-size: 10px;
+        letter-spacing: 2px;
+    }
+
+    .welcome-content h1 {
+
+        font-size: 34px;
+    }
+
+    .welcome-content p {
+
+        font-size: 14px;
+    }
+
+    .welcome-buttons {
+
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .welcome-buttons a {
+
+        width: 100%;
+    }
+
+}
