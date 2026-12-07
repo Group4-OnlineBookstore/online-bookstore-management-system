@@ -1,17 +1,24 @@
-/* ==========================================
-   BOOKHAVEN - CLASSIC NAVIGATION
-========================================== */
+/* =========================================
+   BOOKHAVEN - NAVIGATION BAR
+========================================= */
 
 .main-navbar {
-    background: var(--background);
-    border-bottom: 1px solid var(--border);
+    width: 100%;
+    background: #F6EFE2;
+    border-top: 1px solid #B08D57;
+    border-bottom: 1px solid #DCCBB0;
+
+    /* Sticky navigation */
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
 .navbar-container {
+    max-width: 1250px;
     width: 90%;
-    max-width: 1200px;
-    min-height: 54px;
-    margin: auto;
+    min-height: 68px;
+    margin: 0 auto;
 
     display: flex;
     align-items: center;
@@ -20,37 +27,40 @@
 
 .navbar-container a {
     position: relative;
-
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    min-height: 54px;
+    min-height: 68px;
 
-    color: var(--text-primary);
-
-    font-family: var(--font-heading);
-    font-size: 13px;
+    color: #2B2118;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 14px;
     font-weight: 600;
     letter-spacing: 1px;
     text-transform: uppercase;
+    text-decoration: none;
 
-    transition: color 0.2s ease;
+    transition: color 0.25s ease;
 }
+
+/* Hover effect */
 
 .navbar-container a:hover {
-    color: var(--primary);
+    color: #8A303B;
 }
+
+/* Gold underline animation */
 
 .navbar-container a::after {
     content: "";
-
     position: absolute;
-    bottom: 9px;
+    bottom: 13px;
     left: 0;
 
     width: 0;
-    height: 1px;
+    height: 2px;
 
-    background: var(--accent);
+    background: #B08D57;
+
     transition: width 0.25s ease;
 }
 
@@ -58,17 +68,35 @@
     width: 100%;
 }
 
+/* Active page */
+
+.navbar-container a.active {
+    color: #6B1F2A;
+    font-weight: 700;
+}
+
+.navbar-container a.active::after {
+    width: 100%;
+}
+
 /* Responsive */
 
-@media (max-width: 768px) {
+@media (max-width: 700px) {
+
     .navbar-container {
-        flex-wrap: wrap;
-        gap: 5px 22px;
-        padding: 8px 0;
+        width: 95%;
+        min-height: 58px;
+        gap: 20px;
+        overflow-x: auto;
+        white-space: nowrap;
     }
 
     .navbar-container a {
-        min-height: 35px;
-        font-size: 11px;
+        min-height: 58px;
+        font-size: 12px;
+    }
+
+    .navbar-container a::after {
+        bottom: 9px;
     }
 }
