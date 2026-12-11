@@ -23,7 +23,11 @@ requireRole('admin');
             <span class="auth-badge">Administrator</span>
             <h1>Admin Control Panel</h1>
             <p class="auth-subtitle">Signed in as <?php echo e($_SESSION['user_name']); ?> (<?php echo e($_SESSION['user_email']); ?>).</p>
-            <p>This page is protected by <code>requireRole('admin')</code>. Member list, book CRUD, and sales analytics modules can be built directly inside this folder.</p>
+            <h2>Transactions and Sales</h2>
+            <p><a href="<?= e(BASE_URL . 'modules/transactions_analytics/index.php') ?>">Sales Dashboard</a></p>
+            <p><a href="<?= e(BASE_URL . 'modules/transactions_analytics/transactions.php') ?>">Transaction Management</a></p>
+            <p><a href="<?= e(BASE_URL . 'modules/transactions_analytics/analytics.php') ?>">Sales Analytics</a></p>
+            <p><a href="<?= e(BASE_URL . 'modules/transactions_analytics/reports.php') ?>">Sales and Transaction Reports</a></p>
         </section>
     </main>
 
