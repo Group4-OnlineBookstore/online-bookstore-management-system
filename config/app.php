@@ -4,7 +4,7 @@
 
 define('APP_NAME', 'BookHaven');
 
-define('BASE_URL', '/online_bookstore/');
+define('BASE_URL', '/online-bookstore-management-system/');
 
 // Application timezone
 date_default_timezone_set('Asia/Kuala_Lumpur');
