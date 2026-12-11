@@ -21,9 +21,21 @@
         </form>
 
         <div class="header-actions">
-            <a href="<?php echo BASE_URL; ?>modules/authentication/login.php">
-                Login
-            </a>
+            <?php if (isLoggedIn()): ?>
+                <a href="<?php echo e(getDashboardUrl((string) getCurrentUserRole())); ?>">
+                    <?php echo e($_SESSION['user_name'] ?? 'Dashboard'); ?>
+                </a>
+                <a href="<?php echo BASE_URL; ?>modules/authentication/logout.php">
+                    Logout
+                </a>
+            <?php else: ?>
+                <a href="<?php echo BASE_URL; ?>modules/authentication/login.php">
+                    Login
+                </a>
+                <a href="<?php echo BASE_URL; ?>modules/authentication/register.php">
+                    Register
+                </a>
+            <?php endif; ?>
 
             <a href="<?php echo BASE_URL; ?>modules/shopping_cart/cart.php"
                class="cart-link">
