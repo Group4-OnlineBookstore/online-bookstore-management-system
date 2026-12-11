@@ -1,0 +1,23 @@
+/* Module layout using BookHaven shared design tokens. */
+.m7-main { width:min(1200px,94%); margin: 28px auto 48px; flex:1; }
+.m7-main h1,.m7-main h2,.m7-main h3 { font-family:var(--font-heading); color:var(--primary); }
+.m7-main > p { color:var(--text-secondary); }
+.m7-nav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 24px; }
+.m7-nav a { padding:9px 14px; border:1px solid var(--border); background:var(--surface); color:var(--primary); border-radius:var(--radius); }
+.m7-nav a:hover,.m7-nav a.active { background:var(--primary); color:var(--surface); }
+.m7-main .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:16px; margin-top:24px; }
+.m7-main .card,.m7-main .panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); }
+.m7-main .panel { margin-top:24px; overflow-x:auto; }
+.m7-main table { width:100%; border-collapse:collapse; margin-top:16px; }
+.m7-main th,.m7-main td { padding:12px; text-align:left; border-bottom:1px solid var(--border); }
+.m7-main th { background:var(--primary); color:var(--surface); }
+.m7-main input,.m7-main select { padding:10px; border:1px solid var(--border); background:var(--surface); max-width:100%; }
+.m7-main button,.m7-main .m7-button { display:inline-block; padding:10px 16px; background:var(--primary); color:var(--surface); border:0; border-radius:var(--radius); cursor:pointer; }
+.m7-main button:hover,.m7-main .m7-button:hover { background:var(--primary-dark); }
+.m7-main .filters { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; }
+.m7-main label { display:block; }
+.m7-main .chart { display:flex; align-items:flex-end; gap:16px; min-height:260px; overflow-x:auto; padding:16px 0; }
+.m7-main .bar-group { flex:1; min-width:100px; text-align:center; }
+.m7-main .bar { background:var(--primary); width:65%; margin:auto; border-radius:3px 3px 0 0; }
+.m7-main .completed { color:#28613b; } .m7-main .pending { color:#865c16; } .m7-main .failed { color:#a12632; }
+@media print { .site-header,.main-navbar,.site-footer,.m7-nav,.m7-main .filters,.m7-main button,.m7-button { display:none!important; } .m7-main { width:100%; margin:0; } .m7-main .panel { box-shadow:none; } }

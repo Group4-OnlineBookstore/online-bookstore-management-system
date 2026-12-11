@@ -10,122 +10,25 @@ $books = $pdo->query("SELECT b.title, SUM(i.quantity) AS units, SUM(i.quantity*i
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sales Analytics - BookStore</title>
+<title>Sales Analytics - BookHaven</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-}
-.sidebar {
-    width: 240px;
-    background: #0f172a;
-    color: white;
-    position: fixed;
-    height: 100vh;
-    padding: 20px;
-}
-.sidebar h2 {
-    color: #38bdf8;
-}
-.sidebar a {
-    display: block;
-    color: white;
-    text-decoration: none;
-    padding: 15px;
-    margin-bottom: 10px;
-    background: #1e293b;
-    border-radius: 8px;
-}
-.sidebar a:hover,
-.sidebar a.active {
-    background: #2563eb;
-}
-.main {
-    margin-left: 240px;
-    padding: 30px;
-}
-.cards {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 20px;
-}
-.card {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 3px 10px #00000010;
-}
-.card h2 {
-    color: #2563eb;
-}
-.panel {
-    background: white;
-    padding: 25px;
-    margin-top: 25px;
-    border-radius: 12px;
-}
-.chart {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-around;
-    height: 280px;
-    gap: 15px;
-    padding-top: 20px;
-}
-.bar-group {
-    flex: 1;
-    text-align: center;
-}
-.bar {
-    background: #2563eb;
-    width: 70%;
-    margin: auto;
-    border-radius: 6px 6px 0 0;
-}
-.bar:hover {
-    background: #38bdf8;
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-th, td {
-    padding: 15px;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-}
-th {
-    background: #0f172a;
-    color: white;
-}
-footer {
-    margin-top: 30px;
-    color: #64748b;
-}
-@media(max-width:800px){.sidebar{position:static;width:auto;height:auto}.main{margin:0;padding:15px}.panel{overflow-x:auto}}
-.failed{color:#b91c1c}
-</style>
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/style.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/header.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/navbar.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/footer.css">
+<link rel="stylesheet" href="member7.css">
 </head>
 
 <body>
+<?php include __DIR__ . "/../../includes/header.php"; ?>
+<?php include __DIR__ . "/../../includes/navbar.php"; ?>
 
-<div class="sidebar">
-    <h2>BookStore</h2>
-    <p>Administrator Panel</p>
-
-    <a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
+<main class="m7-main">
+<nav class="m7-nav" aria-label="Admin modules"><a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
     <a href="index.php">Dashboard</a>
     <a href="transactions.php">Transactions</a>
     <a href="analytics.php" class="active">Sales Analytics</a>
-    <a href="reports.php">Reports</a>
-</div>
-
-<div class="main">
+    <a href="reports.php">Reports</a></nav>
 
     <h1>Sales Analytics</h1>
     <p>Monitor bookstore sales and business performance.</p>
@@ -187,12 +90,8 @@ footer {
 
     </div>
 
-    <footer>
-        Member 7 | Module 8 & 9<br>
-        Developed by Md Habibullah Habib
-    </footer>
-
-</div>
+    </main>
+<?php include __DIR__ . "/../../includes/footer.php"; ?>
 
 </body>
 </html>

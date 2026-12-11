@@ -25,125 +25,25 @@ if (!$error) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Reports - BookStore</title>
+<title>Reports - BookHaven</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-}
-.sidebar {
-    width: 240px;
-    background: #0f172a;
-    color: white;
-    position: fixed;
-    height: 100vh;
-    padding: 20px;
-}
-.sidebar h2 {
-    color: #38bdf8;
-}
-.sidebar a {
-    display: block;
-    color: white;
-    text-decoration: none;
-    padding: 15px;
-    margin-bottom: 10px;
-    background: #1e293b;
-    border-radius: 8px;
-}
-.sidebar a:hover,
-.sidebar a.active {
-    background: #2563eb;
-}
-.main {
-    margin-left: 240px;
-    padding: 30px;
-}
-.panel {
-    background: white;
-    padding: 25px;
-    margin-top: 25px;
-    border-radius: 12px;
-}
-.filters {
-    display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    align-items: flex-end;
-}
-label {
-    display: block;
-    margin-bottom: 8px;
-}
-input, select {
-    padding: 12px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-}
-button {
-    background: #2563eb;
-    color: white;
-    border: none;
-    padding: 13px 20px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-button:hover {
-    background: #1d4ed8;
-}
-.green {
-    background: #16a34a;
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-th, td {
-    padding: 15px;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-}
-th {
-    background: #0f172a;
-    color: white;
-}
-footer {
-    margin-top: 30px;
-    color: #64748b;
-}
-@media print {
-    .sidebar, .filters, button, footer {
-        display: none;
-    }
-    .main {
-        margin: 0;
-    }
-}
-@media(max-width:800px){.sidebar{position:static;width:auto;height:auto}.main{margin:0;padding:15px}.panel{overflow-x:auto}}
-.failed{color:#b91c1c}
-</style>
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/style.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/header.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/navbar.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/footer.css">
+<link rel="stylesheet" href="member7.css">
 </head>
 
 <body>
+<?php include __DIR__ . "/../../includes/header.php"; ?>
+<?php include __DIR__ . "/../../includes/navbar.php"; ?>
 
-<div class="sidebar">
-    <h2>BookStore</h2>
-    <p>Administrator Panel</p>
-
-    <a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
+<main class="m7-main">
+<nav class="m7-nav" aria-label="Admin modules"><a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
     <a href="index.php">Dashboard</a>
     <a href="transactions.php">Transactions</a>
     <a href="analytics.php">Sales Analytics</a>
-    <a href="reports.php" class="active">Reports</a>
-</div>
-
-<div class="main">
+    <a href="reports.php" class="active">Reports</a></nav>
 
     <h1>Sales and Transaction Reports</h1>
     <p>Generate, download and print bookstore reports.</p>
@@ -161,17 +61,13 @@ footer {
         <div class="panel">
         <?php if ($error): ?><p>Please select a valid date range.</p><?php else: ?>
         <h2><?= $type==='sales'?'Sales Summary Report':'Transaction Report' ?></h2><p><?= e($start) ?> to <?= e($end) ?></p>
-        <a href="?<?= e(http_build_query(['type'=>$type,'start'=>$start,'end'=>$end,'download'=>'csv'])) ?>">Download CSV</a> <button onclick="window.print()">Print Report</button>
+        <a class="m7-button" href="?<?= e(http_build_query(['type'=>$type,'start'=>$start,'end'=>$end,'download'=>'csv'])) ?>">Download CSV</a> <button onclick="window.print()">Print Report</button>
         <table><thead><tr><?php foreach ($headers as $h): ?><th><?= e($h) ?></th><?php endforeach; ?></tr></thead><tbody>
         <?php foreach ($rows as $row): ?><tr><?php foreach ($row as $v): ?><td><?= e($v) ?></td><?php endforeach; ?></tr><?php endforeach; ?>
         <?php if (!$rows): ?><tr><td colspan="<?= count($headers) ?>">No matching records.</td></tr><?php endif; ?></tbody></table>
         <h3>Total Revenue: <?= e(m7money($total)) ?></h3><?php endif; ?></div>
-    <footer>
-        Member 7 | Module 8 & 9<br>
-        Developed by Md Habibullah Habib
-    </footer>
-
-</div>
+    </main>
+<?php include __DIR__ . "/../../includes/footer.php"; ?>
 
 
 

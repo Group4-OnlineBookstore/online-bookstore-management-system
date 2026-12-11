@@ -12,111 +12,23 @@ foreach ($items as $item) { $details[$item['transaction_id']][] = $item['title']
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Transaction Management</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f1f5f9;
-}
-.sidebar {
-    width: 240px;
-    background: #0f172a;
-    color: white;
-    position: fixed;
-    height: 100vh;
-    padding: 20px;
-}
-.sidebar h2 {
-    color: #38bdf8;
-}
-.sidebar a {
-    display: block;
-    color: white;
-    text-decoration: none;
-    padding: 15px;
-    margin-bottom: 10px;
-    background: #1e293b;
-    border-radius: 8px;
-}
-.sidebar a:hover, .sidebar a.active {
-    background: #2563eb;
-}
-.main {
-    margin-left: 240px;
-    padding: 30px;
-}
-.panel {
-    background: white;
-    padding: 25px;
-    border-radius: 12px;
-}
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-}
-th, td {
-    padding: 15px;
-    text-align: left;
-    border-bottom: 1px solid #e2e8f0;
-}
-th {
-    background: #0f172a;
-    color: white;
-}
-.completed {
-    color: #15803d;
-    background: #dcfce7;
-    padding: 6px 10px;
-    border-radius: 6px;
-}
-.pending {
-    color: #a16207;
-    background: #fef3c7;
-    padding: 6px 10px;
-    border-radius: 6px;
-}
-button {
-    background: #2563eb;
-    color: white;
-    border: none;
-    padding: 9px 15px;
-    border-radius: 6px;
-    cursor: pointer;
-}
-input {
-    padding: 12px;
-    width: 280px;
-    max-width: 100%;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-}
-footer {
-    margin-top: 30px;
-    color: #64748b;
-}
-@media(max-width:800px){.sidebar{position:static;width:auto;height:auto}.main{margin:0;padding:15px}.panel{overflow-x:auto}}
-.failed{color:#b91c1c}
-</style>
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/style.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/header.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/navbar.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/footer.css">
+<link rel="stylesheet" href="member7.css">
 </head>
 
 <body>
+<?php include __DIR__ . "/../../includes/header.php"; ?>
+<?php include __DIR__ . "/../../includes/navbar.php"; ?>
 
-<div class="sidebar">
-    <h2>BookStore</h2>
-    <p>Administrator Panel</p>
-
-    <a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
+<main class="m7-main">
+<nav class="m7-nav" aria-label="Admin modules"><a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
     <a href="index.php">Dashboard</a>
     <a href="transactions.php" class="active">Transactions</a>
     <a href="analytics.php">Sales Analytics</a>
-    <a href="reports.php">Reports</a>
-</div>
-
-<div class="main">
+    <a href="reports.php">Reports</a></nav>
 
     <h1>Transaction Management</h1>
     <p>View and monitor customer transactions.</p>
@@ -155,13 +67,8 @@ footer {
 
     </div>
 
-    <footer>
-        Member 7 | Module 8 - Transaction Management
-        <br>
-        Developed by Md Habibullah Habib
-    </footer>
-
-</div>
+    </main>
+<?php include __DIR__ . "/../../includes/footer.php"; ?>
 
 <script>
 
