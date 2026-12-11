@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/data.php';
+$stats = m7stats($pdo);
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -65,6 +69,8 @@ footer {
     margin-top: 30px;
     color: #64748b;
 }
+@media(max-width:800px){.sidebar{position:static;width:auto;height:auto}.main{margin:0;padding:15px}.panel{overflow-x:auto}}
+.failed{color:#b91c1c}
 </style>
 </head>
 
@@ -73,6 +79,7 @@ footer {
 <div class="sidebar">
     <h2>BookStore</h2>
     <p>Administrator Panel</p>
+    <a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
     <a href="index.php">Dashboard</a>
     <a href="transactions.php">Transactions</a>
     <a href="analytics.php">Sales Analytics</a>
@@ -83,28 +90,29 @@ footer {
 
     <h1>Admin Dashboard</h1>
     <p>Transaction Management & Sales Analytics</p>
-    <p>Prototype - Sample Data</p>
+    <p>Database-connected administrator module</p>
 
     <div class="cards">
         <div class="card">
             <p>Total Sales</p>
-            <h2>RM 5,250</h2>
+            <h2><?= e(m7money($stats['revenue'])) ?></h2>
         </div>
 
         <div class="card">
             <p>Total Transactions</p>
-            <h2>125</h2>
+            <h2><?= e($stats['total']) ?></h2>
         </div>
 
         <div class="card">
             <p>Completed Orders</p>
-            <h2>110</h2>
+            <h2><?= e($stats['completed']) ?></h2>
         </div>
 
         <div class="card">
             <p>Pending Orders</p>
-            <h2>15</h2>
+            <h2><?= e($stats['pending']) ?></h2>
         </div>
+        <div class="card"><p>Failed Orders</p><h2><?= e($stats['failed']) ?></h2></div>
     </div>
 
     <div class="panel">

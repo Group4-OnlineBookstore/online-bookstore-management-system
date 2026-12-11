@@ -1,3 +1,10 @@
+<?php
+require_once __DIR__ . '/data.php';
+$transactions = $pdo->query("SELECT t.*,u.name,p.payment_method,p.payment_status,r.receipt_number FROM transactions t JOIN users u ON u.user_id=t.user_id LEFT JOIN payments p ON p.transaction_id=t.transaction_id LEFT JOIN receipts r ON r.transaction_id=t.transaction_id ORDER BY t.transaction_date DESC,t.transaction_id DESC")->fetchAll();
+$items = $pdo->query("SELECT i.transaction_id,b.title,i.quantity,i.unit_price_at_purchase FROM transaction_items i JOIN books b ON b.book_id=i.book_id ORDER BY i.transaction_item_id")->fetchAll();
+$details = [];
+foreach ($items as $item) { $details[$item['transaction_id']][] = $item['title'].' × '.$item['quantity'].' @ '.m7money($item['unit_price_at_purchase']); }
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -91,6 +98,8 @@ footer {
     margin-top: 30px;
     color: #64748b;
 }
+@media(max-width:800px){.sidebar{position:static;width:auto;height:auto}.main{margin:0;padding:15px}.panel{overflow-x:auto}}
+.failed{color:#b91c1c}
 </style>
 </head>
 
@@ -100,6 +109,7 @@ footer {
     <h2>BookStore</h2>
     <p>Administrator Panel</p>
 
+    <a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
     <a href="index.php">Dashboard</a>
     <a href="transactions.php" class="active">Transactions</a>
     <a href="analytics.php">Sales Analytics</a>
@@ -110,7 +120,7 @@ footer {
 
     <h1>Transaction Management</h1>
     <p>View and monitor customer transactions.</p>
-    <p>Prototype - Sample Data</p>
+    <p>Database-connected administrator module</p>
 
     <div class="panel">
 
@@ -135,37 +145,10 @@ footer {
 
             <tbody>
 
-<?php
-
-$transactions = [
-    ["TX001", "Ahmad", "2026-12-01", 120, "Card", "Completed"],
-    ["TX002", "Sarah", "2026-12-02", 85, "Online Banking", "Completed"],
-    ["TX003", "Daniel", "2026-12-03", 150, "Card", "Pending"],
-    ["TX004", "Aisha", "2026-12-04", 95, "Online Banking", "Completed"],
-    ["TX005", "John", "2026-12-05", 200, "Card", "Completed"],
-    ["TX006", "Nurul", "2026-12-06", 75, "Online Banking", "Pending"]
-];
-
-foreach ($transactions as $t) {
-
-    $statusClass = strtolower($t[5]);
-
-    echo "<tr>";
-
-    echo "<td>{$t[0]}</td>";
-    echo "<td>{$t[1]}</td>";
-    echo "<td>{$t[2]}</td>";
-    echo "<td>RM " . number_format($t[3], 2) . "</td>";
-    echo "<td>{$t[4]}</td>";
-
-    echo "<td><span class='$statusClass'>{$t[5]}</span></td>";
-
-    echo "<td><button onclick='viewDetails(this)'>View</button></td>";
-
-    echo "</tr>";
-}
-
-?>
+<?php foreach ($transactions as $t): ?>
+<tr><td><?= e($t['transaction_id']) ?></td><td><?= e($t['name']) ?></td><td><?= e($t['transaction_date']) ?></td><td><?= e(m7money($t['total_amount'])) ?></td><td><?= e($t['payment_method'] ?? 'Not recorded') ?></td><td><span class="<?= e($t['status']) ?>"><?= e(ucfirst($t['status'])) ?></span></td><td><button type="button" data-details="<?= e(implode("\n", array_merge(['Payment status: '.($t['payment_status'] ?? 'Not recorded'),'Receipt: '.($t['receipt_number'] ?? 'None')],$details[$t['transaction_id']] ?? []))) ?>" onclick="viewDetails(this)">View</button></td></tr>
+<?php endforeach; ?>
+<?php if (!$transactions): ?><tr><td colspan="7">No transactions found.</td></tr><?php endif; ?>
 
             </tbody>
         </table>
@@ -211,7 +194,7 @@ function viewDetails(button) {
         "Date: " + row[2].innerText + "\n" +
         "Amount: " + row[3].innerText + "\n" +
         "Payment: " + row[4].innerText + "\n" +
-        "Status: " + row[5].innerText
+        "Status: " + row[5].innerText + "\n" + button.dataset.details
     );
 }
 
