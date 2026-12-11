@@ -48,6 +48,9 @@ if (!$book) {
 
     <link rel="stylesheet"
           href="<?php echo BASE_URL; ?>modules/book_catalogue/css/book-details.css">
+
+    <link rel="stylesheet"
+          href="<?php echo BASE_URL; ?>modules/shopping_cart/css/cart.css">
 </head>
 
 <body>
@@ -188,15 +191,27 @@ if (!$book) {
 
                         <?php if ((int) $book['stock_quantity'] > 0): ?>
 
-                            <button
-                                type="button"
-                                class="book-details-button add-to-cart-placeholder"
-                                disabled
-                                title="Shopping cart integration will be added with Member 4">
+                            <form method="POST"
+                                  action="<?php echo BASE_URL; ?>modules/shopping_cart/add_to_cart.php"
+                                  class="add-to-cart-form">
 
-                                Add to Cart – Integration Pending
+                                <input type="hidden" name="csrf_token" value="<?php echo e(getCsrfToken()); ?>">
+                                <input type="hidden" name="book_id" value="<?php echo (int) $book['book_id']; ?>">
 
-                            </button>
+                                <label for="quantity">Quantity</label>
+                                <input type="number"
+                                       id="quantity"
+                                       name="quantity"
+                                       value="1"
+                                       min="1"
+                                       max="<?php echo min(99, (int) $book['stock_quantity']); ?>"
+                                       required>
+
+                                <button type="submit" class="book-details-button">
+                                    Add to Cart
+                                </button>
+
+                            </form>
 
                         <?php else: ?>
 

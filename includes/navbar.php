@@ -7,12 +7,12 @@ $isHome = $currentScript === $homeScript;
 
 $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 
-$isCatalogue = strpos(
-    $scriptPath,
-    '/modules/book_catalogue/'
-) !== false;
+$isCatalogue = strpos($scriptPath, '/modules/book_catalogue/') !== false;
+$isCart = strpos($scriptPath, '/modules/shopping_cart/') !== false;
 
 $isCategorySelected = $isCatalogue && !empty($_GET['category']);
+
+$cartCount = isset($pdo) ? getCartCount($pdo) : 0;
 
 ?>
 
@@ -43,6 +43,12 @@ $isCategorySelected = $isCatalogue && !empty($_GET['category']);
 
         <a href="<?php echo BASE_URL; ?>index.php#contact">
             Contact Us
+        </a>
+
+        <a href="<?php echo BASE_URL; ?>modules/shopping_cart/cart.php"
+           class="<?php echo $isCart ? 'active' : ''; ?>"
+           <?php echo $isCart ? 'aria-current="page"' : ''; ?>>
+            Cart (<?php echo $cartCount; ?>)
         </a>
 
     </div>

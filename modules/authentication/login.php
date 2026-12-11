@@ -23,19 +23,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $user = authenticateUser($pdo, $email, $password);
 
-            if ($user !== null) {
-                startAuthenticatedSession($user);
+if ($user !== null) {
 
-                if ($user['role'] === 'admin') {
-                    redirect(BASE_URL . 'modules/admin_dashboard/dashboard.php');
-                } elseif ($fromCheckout) {
-                    redirect(BASE_URL . 'modules/shopping_cart/cart.php');
-                } else {
-                    redirect(BASE_URL . 'modules/member_dashboard/dashboard.php');
-                }
-            } else {
-                $error = 'Invalid email or password.';
-            }
+    // Move the guest cart into the member's account while the session ID
+    // still matches the guest cart. Admins don't have carts, so skip them.
+    if ($user['role'] === 'member') {
+        mergeGuestCartIntoMember($pdo, (int) $user['user_id'], session_id());
+    }
+
+    startAuthenticatedSession($user);
+
+    if ($user['role'] === 'admin') {
+        redirect(BASE_URL . 'modules/admin_dashboard/dashboard.php');
+    } elseif ($fromCheckout) {
+        redirect(BASE_URL . 'modules/shopping_cart/cart.php');
+    } else {
+        redirect(BASE_URL . 'modules/member_dashboard/dashboard.php');
+    }
+
+} else {
+    $error = 'Invalid email or password.';
+}
         }
     }
 }
