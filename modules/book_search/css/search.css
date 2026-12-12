@@ -1,0 +1,74 @@
+/* Book Search - BookHaven */
+.search-content { padding-top: 38px; }
+.book-search-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px auto;
+    align-items: end;
+    gap: 14px;
+    padding: 24px;
+    margin-bottom: 38px;
+    background: #FFFCF7;
+    border: 1px solid #E1D2BD;
+    box-shadow: 0 3px 12px rgba(43, 33, 24, 0.06);
+}
+.search-input-wrap, .search-type-wrap { display: flex; flex-direction: column; gap: 8px; }
+.book-search-form label { color: #5B4635; font-size: 13px; font-weight: 700; }
+.book-search-form input, .book-search-form select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 13px;
+    border: 1px solid #C6AA83;
+    border-radius: 3px;
+    background: #fff;
+    color: #2B2118;
+    outline: none;
+}
+.book-search-form input:focus, .book-search-form select:focus {
+    border-color: #6B1F2A;
+    box-shadow: 0 0 0 3px rgba(107, 31, 42, .10);
+}
+.search-submit-button {
+    min-height: 46px;
+    padding: 0 24px;
+    border: 1px solid #6B1F2A;
+    border-radius: 3px;
+    background: #6B1F2A;
+    color: #fff;
+    font-weight: 700;
+}
+.search-submit-button:hover { background: #4F1720; }
+.search-results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #DCCBB0;
+}
+.search-results-heading h2 {
+    color: #6B1F2A;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 27px;
+}
+.search-results-heading p { color: #806A57; font-size: 14px; }
+.clear-search-button {
+    padding: 9px 15px;
+    border: 1px solid #C6AA83;
+    border-radius: 3px;
+    background: transparent;
+    color: #6B1F2A;
+    font-size: 13px;
+    font-weight: 700;
+}
+.clear-search-button:hover { background: #EFE5D5; }
+.search-empty[hidden], .search-loading[hidden] { display: none !important; }
+.search-empty { margin-top: 10px; }
+.search-loading { margin: 20px 0; color: #806A57; text-align: center; }
+@media (max-width: 760px) {
+    .book-search-form { grid-template-columns: 1fr; padding: 18px; }
+    .search-submit-button { width: 100%; }
+}
+@media (max-width: 480px) {
+    .search-results-heading { align-items: flex-start; flex-direction: column; }
+}
