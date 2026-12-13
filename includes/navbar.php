@@ -9,8 +9,13 @@ $scriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 
 $isCatalogue = strpos($scriptPath, '/modules/book_catalogue/') !== false;
 $isCart = strpos($scriptPath, '/modules/shopping_cart/') !== false;
+$isAdminDashboard = strpos($scriptPath, '/modules/admin_dashboard/') !== false;
+$isMemberDashboard = strpos($scriptPath, '/modules/member_dashboard/') !== false;
 
 $isCategorySelected = $isCatalogue && !empty($_GET['category']);
+$userRole = isLoggedIn() ? getCurrentUserRole() : null;
+$isUserDashboard = $userRole === 'admin' && $isAdminDashboard
+    || $userRole === 'member' && $isMemberDashboard;
 
 $cartCount = isset($pdo) ? getCartCount($pdo) : 0;
 
@@ -44,6 +49,14 @@ $cartCount = isset($pdo) ? getCartCount($pdo) : 0;
         <a href="<?php echo BASE_URL; ?>index.php#contact">
             Contact Us
         </a>
+
+        <?php if ($userRole === 'admin' || $userRole === 'member'): ?>
+            <a href="<?php echo e(getDashboardUrl($userRole)); ?>"
+               class="<?php echo $isUserDashboard ? 'active' : ''; ?>"
+               <?php echo $isUserDashboard ? 'aria-current="page"' : ''; ?>>
+                <?php echo $userRole === 'admin' ? 'Admin Dashboard' : 'Member Dashboard'; ?>
+            </a>
+        <?php endif; ?>
 
         <a href="<?php echo BASE_URL; ?>modules/shopping_cart/cart.php"
            class="<?php echo $isCart ? 'active' : ''; ?>"
