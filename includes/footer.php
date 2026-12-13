@@ -19,8 +19,8 @@
 
         <div class="footer-section">
             <h3>Customer Service</h3>
-            <a href="/online_bookstore/index.php#contact">Contact Us</a>
-            <a href="/online_bookstore/index.php#about">About Us</a>
+            <a href="<?php echo e(BASE_URL . 'modules/shopping_cart/cart.php'); ?>">Shopping Cart</a>
+            <a href="<?php echo e(BASE_URL . 'modules/member_dashboard/dashboard.php'); ?>">Member Dashboard</a>
         </div>
 
     </div>

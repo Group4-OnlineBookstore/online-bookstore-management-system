@@ -25,6 +25,46 @@
     gap: 38px;
 }
 
+.navbar-container .navbar-cart {
+    margin-left: auto;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.navbar-container .navbar-cart::after {
+    display: none;
+}
+
+.navbar-cart-count {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #6B1F2A;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 17px;
+    box-shadow: 0 0 0 2px #F6EFE2;
+}
+
+.navbar-cart .cart-icon-wrap {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 22px;
+    color: #6B1F2A;
+}
+
 .navbar-container a {
     position: relative;
     display: inline-flex;

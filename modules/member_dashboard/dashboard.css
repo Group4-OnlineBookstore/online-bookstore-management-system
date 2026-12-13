@@ -3,13 +3,8 @@
     gap: 1.25rem;
 }
 
-.member-welcome h1,
 .member-section h2 {
     color: #241e18;
-}
-
-.member-welcome .auth-subtitle {
-    margin-bottom: 0;
 }
 
 .member-section {

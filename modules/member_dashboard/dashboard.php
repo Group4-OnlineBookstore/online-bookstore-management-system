@@ -114,11 +114,11 @@ if ($receiptTransactionId !== null && $receiptTransactionId !== false && $receip
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Member Dashboard | <?php echo e(APP_NAME); ?></title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/style.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/header.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/header.css?v=header-actions-2">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/navbar.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/footer.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/authentication/css/auth.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/member_dashboard/dashboard.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/member_dashboard/dashboard.css?v=member-dashboard-layout-previous-2">
 </head>
 <body>
     <?php include __DIR__ . '/../../includes/header.php'; ?>

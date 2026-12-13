@@ -3,32 +3,44 @@
     gap: 1.25rem;
 }
 
-.book-stock-page h1,
+.book-stock-page.auth-dashboard-wrap {
+    width: min(1200px, 94%);
+    max-width: 1200px;
+    margin: 28px auto 48px;
+    padding: 0;
+}
+
+.book-stock-heading h1,
 .book-stock-section h2 {
-    color: #241e18;
+    color: var(--primary);
 }
 
-.book-stock-breadcrumb {
-    margin-bottom: 0.6rem;
-    color: #6b6257;
-    font-size: 0.9rem;
+.book-stock-heading h1 {
+    margin-bottom: 0.45rem;
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 3vw, 2.5rem);
 }
 
-.book-stock-breadcrumb a,
+.book-stock-heading p,
+.book-stock-intro {
+    color: var(--text-secondary);
+}
+
+.book-stock-heading p {
+    margin-bottom: 1.25rem;
+}
+
 .admin-cancel-link,
 .admin-action-link {
     color: #6e2230;
     font-weight: 700;
 }
 
-.book-stock-intro {
-    margin-bottom: 0.5rem;
-    color: #6b6257;
-}
-
 .book-stock-add-link {
     display: inline-flex;
     width: auto;
+    margin: 0;
+    text-decoration: none;
 }
 
 .admin-book-fields {
@@ -120,8 +132,7 @@
 
 .admin-delete-button:hover,
 .admin-action-link:hover,
-.admin-cancel-link:hover,
-.book-stock-breadcrumb a:hover {
+.admin-cancel-link:hover {
     text-decoration: underline;
 }
 

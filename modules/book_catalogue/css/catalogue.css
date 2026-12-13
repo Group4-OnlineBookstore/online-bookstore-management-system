@@ -98,6 +98,10 @@
     gap: 12px;
 }
 
+#category-filter {
+    scroll-margin-top: 110px;
+}
+
 .category-filter label {
     color: #5B4635;
     font-size: 14px;

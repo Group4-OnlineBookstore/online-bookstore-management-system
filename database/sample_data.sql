@@ -64,6 +64,21 @@ UPDATE books SET stock_quantity=9 WHERE book_id=4;
 UPDATE books SET stock_quantity=39 WHERE book_id=5;
 UPDATE books SET stock_quantity=11 WHERE book_id=7;
 
+-- Update book_image paths for sample data. Images are stored in assets/images/books/ folder.
+UPDATE books
+SET book_image = CASE book_id
+    WHEN 1 THEN 'assets/images/books/atomic-habits.jpg'
+    WHEN 2 THEN 'assets/images/books/psychology-of-money.jpg'
+    WHEN 3 THEN 'assets/images/books/clean-code.jpg'
+    WHEN 4 THEN 'assets/images/books/introduction-to-algorithms.jpg'
+    WHEN 5 THEN 'assets/images/books/the-alchemist.jpg'
+    WHEN 6 THEN 'assets/images/books/rich-dad-poor-dad.jpg'
+    WHEN 7 THEN 'assets/images/books/pragmatic-programmer.jpg'
+    WHEN 8 THEN 'assets/images/books/harry-potter.jpg'
+    ELSE book_image
+END
+WHERE book_id BETWEEN 1 AND 8;
+
 COMMIT;
 
 -- Expected counts: users 2, books 8, carts 2, cart_items 4,

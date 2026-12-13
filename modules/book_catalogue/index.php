@@ -42,7 +42,7 @@ $pageTitle = 'Book Collection';
           href="<?php echo BASE_URL; ?>assets/css/style.css">
 
     <link rel="stylesheet"
-          href="<?php echo BASE_URL; ?>assets/css/header.css">
+          href="<?php echo BASE_URL; ?>assets/css/header.css?v=header-actions-2">
 
     <link rel="stylesheet"
           href="<?php echo BASE_URL; ?>assets/css/navbar.css">
@@ -51,7 +51,7 @@ $pageTitle = 'Book Collection';
           href="<?php echo BASE_URL; ?>assets/css/footer.css">
 
     <link rel="stylesheet"
-          href="<?php echo BASE_URL; ?>modules/book_catalogue/css/catalogue.css">
+          href="<?php echo BASE_URL; ?>modules/book_catalogue/css/catalogue.css?v=category-anchor-1">
 </head>
 
 <body>
@@ -139,7 +139,7 @@ $pageTitle = 'Book Collection';
 
                 <div class="catalogue-empty">
 
-                    <span class="empty-icon">📚</span>
+                    <span class="empty-icon">馃摎</span>
 
                     <h2>No books found</h2>
 
