@@ -1,4 +1,5 @@
 
+
 <?php
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
@@ -146,7 +147,7 @@ try {
         $status
     ]);
 
-    // 7. Handle successful payment
+    // 7. Process successful or failed payment.
     if ($payment_result === 'success') {
 
         $stmt = $pdo->prepare("
@@ -157,6 +158,7 @@ try {
         ");
 
         foreach ($items as $item) {
+            $quantity = (int) $item['quantity'];
 
             $quantity = (int) $item['quantity'];
             $book_id = (int) $item['book_id'];
@@ -247,8 +249,12 @@ try {
 
 // 8. Send receipt email only after successful database commit
 if ($payment_succeeded) {
-
     try {
+        $stmt = $pdo->prepare("
+            SELECT name, email
+            FROM users
+            WHERE user_id = :user_id
+        ");
 
         $stmt = $pdo->prepare("
             SELECT name, email
@@ -338,7 +344,6 @@ if ($payment_succeeded) {
 </head>
 
 <body>
-
 <div class="result">
 
     <h1><?= e($message) ?></h1>
@@ -363,6 +368,5 @@ if ($payment_succeeded) {
     </a>
 
 </div>
-
 </body>
 </html>
