@@ -26,6 +26,7 @@ desktop.ini
 # Backup files
 *.bak
 *.old
+/config/mail.local.php
 *~
 
 # Local database exports and temporary files
