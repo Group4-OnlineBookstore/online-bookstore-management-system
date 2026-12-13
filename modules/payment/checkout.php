@@ -1,80 +1,29 @@
 
 <?php
-session_start();
 
-require_once __DIR__ . '/../dbconfig/database.php';
+require_once __DIR__ . '/../../includes/bootstrap.php';
 
-// Temporary test account: John
-$user_id = 1;
-
-$cart_items = [];
-$total = 0;
-$cart_id = null;
-$error_message = "";
-
-// Find John's active shopping cart
-$cart_sql = "
-    SELECT cart_id
-    FROM carts
-    WHERE user_id = ? AND status = 'active'
-    ORDER BY cart_id DESC
-    LIMIT 1
-";
-
-$stmt = $conn->prepare($cart_sql);
-$stmt->bind_param("i", $user_id);
-$stmt->execute();
-
-$cart_result = $stmt->get_result();
-
-if ($cart = $cart_result->fetch_assoc()) {
-
-    $cart_id = $cart['cart_id'];
-
-    // Retrieve books in the cart
-    $items_sql = "
-        SELECT
-            b.book_id,
-            b.title,
-            b.author,
-            b.price,
-            b.book_image,
-            ci.quantity
-        FROM cart_items ci
-        JOIN books b ON ci.book_id = b.book_id
-        WHERE ci.cart_id = ?
-    ";
-
-    $item_stmt = $conn->prepare($items_sql);
-    $item_stmt->bind_param("i", $cart_id);
-    $item_stmt->execute();
-
-    $items_result = $item_stmt->get_result();
-
-    while ($item = $items_result->fetch_assoc()) {
-
-        $item['subtotal'] = $item['price'] * $item['quantity'];
-
-        $total += $item['subtotal'];
-
-        $cart_items[] = $item;
-    }
-
-    $item_stmt->close();
-
-    if (empty($cart_items)) {
-        $error_message = "Your shopping cart is empty.";
-    }
-
-} else {
-    $error_message = "No active shopping cart found.";
+// Only logged-in members can access checkout
+if (!isMemberSession()) {
+    setFlashMessage('info', 'Please sign in before proceeding to checkout.');
+    redirect(BASE_URL . 'modules/authentication/login.php?redirect=checkout');
 }
 
-$stmt->close();
+// Get the logged-in member's cart
+$cart_items = getCartItems($pdo);
+$totals = calculateCartTotals($cart_items);
 
-function escape($value) {
-    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+$total = $totals['total'];
+$error_message = '';
+
+if (empty($cart_items)) {
+    $error_message = 'Your shopping cart is empty.';
 }
+
+if ($totals['has_stock_issues']) {
+    $error_message = 'Some books in your cart have insufficient stock. Please update your cart.';
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -86,7 +35,8 @@ function escape($value) {
 
     <title>BookStore - Checkout</title>
 
-    <link rel="stylesheet" href="../css/checkout.css">
+    <!-- Update this path if your CSS is stored elsewhere -->
+    <link rel="stylesheet" href="../../assets/css/checkout.css">
 </head>
 
 <body>
@@ -99,10 +49,22 @@ function escape($value) {
         <h2>BookStore</h2>
         <p>Member Panel</p>
 
-        <a href="../index.php">Dashboard</a>
-        <a href="../index.php">Book Catalogue</a>
-        <a href="../index.php">Shopping Cart</a>
-        <a href="checkout.php" class="active">Checkout</a>
+        <a href="<?= e(BASE_URL . 'modules/member_dashboard/dashboard.php') ?>">
+            Dashboard
+        </a>
+
+        <a href="<?= e(BASE_URL . 'modules/book_catalogue/') ?>">
+            Book Catalogue
+        </a>
+
+        <a href="<?= e(BASE_URL . 'modules/shopping_cart/cart.php') ?>">
+            Shopping Cart
+        </a>
+
+        <a href="<?= e(BASE_URL . 'modules/payment/checkout.php') ?>"
+           class="active">
+            Checkout
+        </a>
 
     </aside>
 
@@ -122,37 +84,38 @@ function escape($value) {
 
             <p>Review your selected books before payment.</p>
 
-            <?php if (!empty($error_message)): ?>
+            <?php if ($error_message !== ''): ?>
 
                 <div class="book">
-                    <p><?php echo escape($error_message); ?></p>
+                    <p><?= e($error_message) ?></p>
                 </div>
 
             <?php else: ?>
 
                 <?php foreach ($cart_items as $item): ?>
 
+                    <?php
+                    $subtotal = (float) $item['price'] * (int) $item['quantity'];
+                    ?>
+
                     <div class="book">
 
-                        <strong>
-                            <?php echo escape($item['title']); ?>
-                        </strong>
+                        <strong><?= e($item['title']) ?></strong>
 
                         <p>
-                            Author: <?php echo escape($item['author']); ?>
+                            Author: <?= e($item['author']) ?>
                         </p>
 
                         <p>
-                            Price: RM <?php echo number_format($item['price'], 2); ?>
+                            Price: RM <?= number_format((float) $item['price'], 2) ?>
                         </p>
 
                         <p>
-                            Quantity: <?php echo (int)$item['quantity']; ?>
+                            Quantity: <?= (int) $item['quantity'] ?>
                         </p>
 
                         <p>
-                            Subtotal:
-                            RM <?php echo number_format($item['subtotal'], 2); ?>
+                            Subtotal: RM <?= number_format($subtotal, 2) ?>
                         </p>
 
                     </div>
@@ -160,7 +123,7 @@ function escape($value) {
                 <?php endforeach; ?>
 
                 <h3 class="order-total">
-                    Total Amount: RM <?php echo number_format($total, 2); ?>
+                    Total Amount: RM <?= number_format((float) $total, 2) ?>
                 </h3>
 
             <?php endif; ?>
@@ -172,65 +135,96 @@ function escape($value) {
 
             <h2>Payment Information</h2>
 
-            <?php if (empty($error_message)): ?>
+            <?php if ($error_message === ''): ?>
 
-                
-<form action="process_payment.php" method="POST">
+                <form action="process_payment.php" method="POST">
 
-    <label>Choose Payment Method</label>
+                    <!-- CSRF protection -->
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="<?= e(getCsrfToken()) ?>">
 
-    <div class="payment-methods">
+                    <label>Choose Payment Method</label>
 
-        <label class="payment-card">
-            <input type="radio"
-                   name="payment_method"
-                   value="Dummy Card"
-                   required>
+                    <div class="payment-methods">
 
-            <span class="payment-icon">💳</span>
-            <span class="payment-title">Dummy Card</span>
-            <span class="payment-description">
-                Simulated card payment
-            </span>
-        </label>
+                        <label class="payment-card">
 
-        <label class="payment-card">
-            <input type="radio"
-                   name="payment_method"
-                   value="Online Banking"
-                   required>
+                            <input type="radio"
+                                   name="payment_method"
+                                   value="Dummy Card"
+                                   required>
 
-            <span class="payment-icon">🏦</span>
-            <span class="payment-title">Online Banking</span>
-            <span class="payment-description">
-                Simulated online banking
-            </span>
-        </label>
+                            <span class="payment-icon">💳</span>
 
-    </div>
+                            <span class="payment-title">
+                                Dummy Card
+                            </span>
 
-    <label for="payment_result">Dummy Payment Test</label>
+                            <span class="payment-description">
+                                Simulated card payment
+                            </span>
 
-    <select name="payment_result"
-            id="payment_result"
-            required>
+                        </label>
 
-        <option value="">Select Payment Result</option>
-        <option value="success">Simulate Successful Payment</option>
-        <option value="failed">Simulate Failed Payment</option>
+                        <label class="payment-card">
 
-    </select>
+                            <input type="radio"
+                                   name="payment_method"
+                                   value="Online Banking"
+                                   required>
 
-    <button type="submit">Confirm Payment</button>
+                            <span class="payment-icon">🏦</span>
 
-</form>
+                            <span class="payment-title">
+                                Online Banking
+                            </span>
 
+                            <span class="payment-description">
+                                Simulated online banking
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                    <label for="payment_result">
+                        Dummy Payment Test
+                    </label>
+
+                    <select name="payment_result"
+                            id="payment_result"
+                            required>
+
+                        <option value="">
+                            Select Payment Result
+                        </option>
+
+                        <option value="success">
+                            Simulate Successful Payment
+                        </option>
+
+                        <option value="failed">
+                            Simulate Failed Payment
+                        </option>
+
+                    </select>
+
+                    <button type="submit">
+                        Confirm Payment
+                    </button>
+
+                </form>
 
             <?php else: ?>
 
-                <p>Please add books to your shopping cart before checkout.</p>
+                <p>
+                    Please check your shopping cart before proceeding.
+                </p>
 
-                <a href="../index.php">Return to Bookstore</a>
+                <a href="<?= e(BASE_URL . 'modules/shopping_cart/cart.php') ?>">
+                    Return to Shopping Cart
+                </a>
 
             <?php endif; ?>
 
