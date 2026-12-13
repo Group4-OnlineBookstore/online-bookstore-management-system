@@ -8,6 +8,15 @@ if (!isMemberSession()) {
     redirect(BASE_URL . 'modules/authentication/login.php?redirect=checkout');
 }
 
+// Verify CSRF token
+if (
+    $_SERVER['REQUEST_METHOD'] !== 'POST' ||
+    !verifyCsrfToken($_POST['csrf_token'] ?? null)
+) {
+    http_response_code(403);
+    exit('Invalid security token. Please return to checkout and try again.');
+}
+
 $user_id = (int) $_SESSION['user_id'];
 
 $payment_method = $_POST['payment_method'] ?? '';
