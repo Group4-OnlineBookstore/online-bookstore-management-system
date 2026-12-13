@@ -4,22 +4,48 @@ requireRole('member');
 
 $userId = (int) $_SESSION['user_id'];
 $error = '';
-$profileName = (string) $_SESSION['user_name'];
 $flash = getFlashMessage();
+
+$stmt = $pdo->prepare('SELECT name, phone_number, address, bio FROM users WHERE user_id = :user_id AND role = :role');
+$stmt->execute([
+    'user_id' => $userId,
+    'role' => 'member',
+]);
+$profile = $stmt->fetch();
+if (!$profile) {
+    http_response_code(404);
+    exit('Member profile not found.');
+}
+$profileName = (string) $profile['name'];
+$profilePhone = (string) ($profile['phone_number'] ?? '');
+$profileAddress = (string) ($profile['address'] ?? '');
+$profileBio = (string) ($profile['bio'] ?? '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verifyCsrfToken($_POST['csrf_token'] ?? null)) {
         $error = 'Invalid session token. Please refresh and try again.';
     } else {
         $profileName = trim((string) preg_replace('/\s+/', ' ', (string) ($_POST['name'] ?? '')));
+        $profilePhone = trim((string) ($_POST['phone_number'] ?? ''));
+        $profileAddress = trim((string) ($_POST['address'] ?? ''));
+        $profileBio = trim((string) ($_POST['bio'] ?? ''));
 
         if ($profileName === '' || !preg_match('/^[A-Za-z]+(?: [A-Za-z]+)*$/', $profileName)) {
             $error = 'Full name must contain alphabets only (no numbers or symbols).';
+        } elseif (strlen($profilePhone) > 30) {
+            $error = 'Phone number must be 30 characters or fewer.';
         } else {
             try {
-                $stmt = $pdo->prepare('UPDATE users SET name = :name WHERE user_id = :user_id AND role = :role');
+                $stmt = $pdo->prepare('
+                    UPDATE users
+                    SET name = :name, phone_number = :phone_number, address = :address, bio = :bio
+                    WHERE user_id = :user_id AND role = :role
+                ');
                 $stmt->execute([
                     'name' => $profileName,
+                    'phone_number' => $profilePhone !== '' ? $profilePhone : null,
+                    'address' => $profileAddress !== '' ? $profileAddress : null,
+                    'bio' => $profileBio !== '' ? $profileBio : null,
                     'user_id' => $userId,
                     'role' => 'member',
                 ]);
@@ -122,6 +148,18 @@ if ($receiptTransactionId !== null && $receiptTransactionId !== false && $receip
                 <div class="auth-field">
                     <label for="name">Name</label>
                     <input type="text" id="name" name="name" maxlength="100" value="<?php echo e($profileName); ?>" required>
+                </div>
+                <div class="auth-field">
+                    <label for="phone_number">Phone Number</label>
+                    <input type="tel" id="phone_number" name="phone_number" maxlength="30" value="<?php echo e($profilePhone); ?>">
+                </div>
+                <div class="auth-field">
+                    <label for="address">Address</label>
+                    <textarea id="address" name="address" rows="3"><?php echo e($profileAddress); ?></textarea>
+                </div>
+                <div class="auth-field">
+                    <label for="bio">Bio</label>
+                    <textarea id="bio" name="bio" rows="4"><?php echo e($profileBio); ?></textarea>
                 </div>
                 <button type="submit" class="auth-btn">Save Profile</button>
             </form>

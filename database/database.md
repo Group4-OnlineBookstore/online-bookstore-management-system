@@ -25,7 +25,7 @@ The database consists of eight tables:
 
 | No. | Table Name | Description |
 |---|---|---|
-| 1 | `users` | Stores member and administrator account information. |
+| 1 | `users` | Stores member and administrator account information, including optional phone number, address and bio profile fields. |
 | 2 | `books` | Stores book information, prices, categories and stock quantities. |
 | 3 | `carts` | Stores shopping cart information for members and public users. |
 | 4 | `cart_items` | Stores books and quantities added to shopping carts. |
@@ -51,7 +51,8 @@ Follow these steps to set up the database locally:
 **Important:**
 - Import `bookstore.sql` before `sample_data.sql`.
 - Import `sample_data.sql` only once into a fresh database.
-- `bookstore.sql` drops and recreates the project's eight tables. Back up existing data before running it again.
+- To rebuild an existing database with the current schema, back up any data you need, run `bookstore.sql` to drop and recreate the tables, then import `sample_data.sql` again to restore the development sample data.
+- `bookstore.sql` drops and recreates the project's eight tables; running it removes existing records.
 
 ## 5. Sample Data
 
@@ -70,6 +71,7 @@ The `sample_data.sql` file contains the following sample records:
 
 The sample data includes:
 - Member and administrator test accounts.
+- Sample phone numbers, addresses and bios for both accounts.
 - Eight sample books from different categories.
 - Member and guest shopping carts.
 - Successful and failed dummy payment scenarios.

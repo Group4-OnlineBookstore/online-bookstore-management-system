@@ -40,7 +40,8 @@
     color: #2c251d;
 }
 
-.auth-field input {
+.auth-field input,
+.auth-field textarea {
     width: 100%;
     padding: 0.72rem 0.9rem;
     border: 1.5px solid #d9d1c3;
@@ -50,7 +51,13 @@
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.auth-field input:focus {
+.auth-field textarea {
+    resize: vertical;
+    font: inherit;
+}
+
+.auth-field input:focus,
+.auth-field textarea:focus {
     outline: none;
     border-color: #6e2230;
     box-shadow: 0 0 0 3px rgba(110, 34, 48, 0.16);
