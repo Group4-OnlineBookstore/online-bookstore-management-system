@@ -5,9 +5,9 @@ START TRANSACTION;
 
 -- 1. USERS (hashes retained from supplied bookstore.sql)
 -- Local test passwords: John=john123; Lily=lily123. Development only.
-INSERT INTO users (user_id,name,email,password_hash,role) VALUES
-(1,'John','john@gmail.com','$2y$10$DJuJ3F.VM0Peu0iBno8ZnOLD3Ltouriz9Up14swUG1TaQ6Vx.PWpa','member'),
-(2,'Lily','lily@gmail.com','$2y$10$DmXMiCUnLEHcFDEoWtzEN.pojpWxXgW/CtmlAyc9BWQEPEThhaf.W','admin');
+INSERT INTO users (user_id,name,email,phone_number,address,bio,password_hash,role) VALUES
+(1,'John','john@gmail.com','+60 12-345 6789','Kuching, Sarawak','Avid reader who enjoys practical books on habits and technology.','$2y$10$DJuJ3F.VM0Peu0iBno8ZnOLD3Ltouriz9Up14swUG1TaQ6Vx.PWpa','member'),
+(2,'Lily','lily@gmail.com','+60 17-654 3210','Petaling Jaya, Selangor','Book lover with a passion for helping readers find their next favourite story.','$2y$10$DmXMiCUnLEHcFDEoWtzEN.pojpWxXgW/CtmlAyc9BWQEPEThhaf.W','admin');
 
 -- 2. BOOKS (initial stock before successful purchases are deducted below)
 INSERT INTO books (book_id,title,author,price,category,year_published,description,stock_quantity) VALUES

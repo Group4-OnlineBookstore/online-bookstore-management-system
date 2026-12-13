@@ -20,6 +20,9 @@ CREATE TABLE users (
  user_id INT NOT NULL AUTO_INCREMENT,
  name VARCHAR(100) NOT NULL,
  email VARCHAR(150) NOT NULL,
+ phone_number VARCHAR(30) DEFAULT NULL,
+ address TEXT DEFAULT NULL,
+ bio TEXT DEFAULT NULL,
  password_hash VARCHAR(255) NOT NULL,
  role ENUM('member','admin') NOT NULL DEFAULT 'member',
  PRIMARY KEY (user_id), UNIQUE KEY uq_users_email (email)
