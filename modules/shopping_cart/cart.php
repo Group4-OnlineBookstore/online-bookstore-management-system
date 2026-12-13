@@ -19,10 +19,10 @@ $pageTitle = 'Your Cart';
     <title><?php echo e($pageTitle); ?> | <?php echo e(APP_NAME); ?></title>
 
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/style.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/header.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/header.css?v=header-actions-2">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/navbar.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/footer.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/book_catalogue/css/catalogue.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/book_catalogue/css/catalogue.css?v=collection-hero-2">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/shopping_cart/css/cart.css">
 </head>
 
@@ -36,6 +36,8 @@ $pageTitle = 'Your Cart';
         <section class="catalogue-heading">
             <span class="section-eyebrow">YOUR SELECTION</span>
             <h1>Shopping Cart</h1>
+            <div class="catalogue-divider"><span aria-hidden="true">✦</span></div>
+            <p>Review your selected books before checkout.</p>
         </section>
 
         <section class="catalogue-content">
@@ -158,9 +160,25 @@ $pageTitle = 'Your Cart';
                             </p>
                         <?php endif; ?>
 
-                        <button type="button" class="book-details-button" disabled>
-                            Checkout – Coming Soon
-                        </button>
+                        <?php if ($totals['has_stock_issues']): ?>
+                            <button type="button" class="book-details-button" disabled>
+                                Update Cart Before Checkout
+                            </button>
+                        <?php elseif (isMemberSession()): ?>
+                            <a href="<?php echo e(BASE_URL . 'modules/payment/checkout.php'); ?>"
+                               class="book-details-button">
+                                Proceed to Checkout
+                            </a>
+                        <?php elseif (!isLoggedIn()): ?>
+                            <a href="<?php echo e(BASE_URL . 'modules/authentication/login.php?redirect=checkout'); ?>"
+                               class="book-details-button">
+                                Sign In to Checkout
+                            </a>
+                        <?php else: ?>
+                            <button type="button" class="book-details-button" disabled>
+                                Member Account Required
+                            </button>
+                        <?php endif; ?>
 
                     </aside>
 

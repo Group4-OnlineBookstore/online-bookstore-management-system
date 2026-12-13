@@ -17,6 +17,9 @@ if (!$book) {
     http_response_code(404);
 }
 
+$bookDetailsCssPath = __DIR__ . '/css/book-details.css';
+$bookDetailsCssVersion = is_file($bookDetailsCssPath) ? filemtime($bookDetailsCssPath) : time();
+
 ?>
 
 <!DOCTYPE html>
@@ -35,7 +38,7 @@ if (!$book) {
           href="<?php echo BASE_URL; ?>assets/css/style.css">
 
     <link rel="stylesheet"
-          href="<?php echo BASE_URL; ?>assets/css/header.css">
+          href="<?php echo BASE_URL; ?>assets/css/header.css?v=header-actions-2">
 
     <link rel="stylesheet"
           href="<?php echo BASE_URL; ?>assets/css/navbar.css">
@@ -47,7 +50,7 @@ if (!$book) {
           href="<?php echo BASE_URL; ?>modules/book_catalogue/css/catalogue.css">
 
     <link rel="stylesheet"
-          href="<?php echo BASE_URL; ?>modules/book_catalogue/css/book-details.css">
+          href="<?php echo BASE_URL; ?>modules/book_catalogue/css/book-details.css?v=<?php echo (int) $bookDetailsCssVersion; ?>">
 
     <link rel="stylesheet"
           href="<?php echo BASE_URL; ?>modules/shopping_cart/css/cart.css">
@@ -58,6 +61,15 @@ if (!$book) {
     <?php include __DIR__ . '/../../includes/header.php'; ?>
 
     <?php include __DIR__ . '/../../includes/navbar.php'; ?>
+
+    <?php $flashMessage = getFlashMessage(); ?>
+
+    <?php if ($flashMessage): ?>
+        <div class="cart-feedback <?php echo e($flashMessage['type']); ?>"
+            role="alert">
+            <?php echo e($flashMessage['message']); ?>
+        </div>
+    <?php endif; ?>
 
     <main class="catalogue-page details-page">
 
@@ -225,7 +237,7 @@ if (!$book) {
 
                         <a href="<?php echo BASE_URL; ?>modules/book_catalogue/catalogue.php"
                            class="back-to-catalogue">
-                            ← Back to Book Collection
+                            &larr; Back to Book Collection
                         </a>
 
                     </div>

@@ -13,26 +13,20 @@ foreach ($items as $item) { $details[$item['transaction_id']][] = $item['title']
 <title>Transaction Management</title>
 
 <link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/style.css">
-<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/header.css">
-<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/navbar.css">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/header.css?v=admin-design-3">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/navbar.css?v=admin-design-3">
+<link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/admin-shell.css?v=admin-design-3">
 <link rel="stylesheet" href="<?= e(BASE_URL) ?>assets/css/footer.css">
-<link rel="stylesheet" href="member7.css">
+<link rel="stylesheet" href="member7.css?v=admin-design-3">
 </head>
 
 <body>
-<?php include __DIR__ . "/../../includes/header.php"; ?>
-<?php include __DIR__ . "/../../includes/navbar.php"; ?>
+<?php include __DIR__ . "/../../includes/admin-header.php"; ?>
+<?php include __DIR__ . "/../../includes/admin-navbar.php"; ?>
 
 <main class="m7-main">
-<nav class="m7-nav" aria-label="Admin modules"><a href="<?= e(BASE_URL . 'modules/admin_dashboard/dashboard.php') ?>">Admin Control Panel</a>
-    <a href="index.php">Dashboard</a>
-    <a href="transactions.php" class="active">Transactions</a>
-    <a href="analytics.php">Sales Analytics</a>
-    <a href="reports.php">Reports</a></nav>
-
     <h1>Transaction Management</h1>
     <p>View and monitor customer transactions.</p>
-    <p>Database-connected administrator module</p>
 
     <div class="panel">
 
@@ -68,7 +62,7 @@ foreach ($items as $item) { $details[$item['transaction_id']][] = $item['title']
     </div>
 
     </main>
-<?php include __DIR__ . "/../../includes/footer.php"; ?>
+<?php include __DIR__ . "/../../includes/admin-footer.php"; ?>
 
 <script>
 

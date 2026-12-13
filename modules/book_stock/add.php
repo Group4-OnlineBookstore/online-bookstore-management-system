@@ -208,21 +208,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $editingBook ? 'Edit Book' : 'Add New Book'; ?> | <?php echo e(APP_NAME); ?></title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/style.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/header.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/navbar.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/header.css?v=admin-design-3">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/navbar.css?v=admin-design-3">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/admin-shell.css?v=admin-design-3">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/footer.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/authentication/css/auth.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/book_stock/book_stock.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/book_stock/book_stock.css?v=admin-book-heading-2">
 </head>
 <body>
-    <?php include __DIR__ . '/../../includes/header.php'; ?>
-    <?php include __DIR__ . '/../../includes/navbar.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin-header.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin-navbar.php'; ?>
 
     <main class="page-main auth-dashboard-wrap book-stock-page">
-        <section class="auth-panel">
-            <p class="book-stock-breadcrumb"><a href="<?php echo e(BASE_URL . 'modules/admin_dashboard/dashboard.php'); ?>">Admin Dashboard</a> / <a href="<?php echo e($inventoryUrl); ?>">Book Inventory</a></p>
+        <header class="book-stock-heading">
             <h1><?php echo $editingBook ? 'Edit Book' : 'Add New Book'; ?></h1>
-        </section>
+            <p class="book-stock-intro"><?php echo $editingBook ? 'Update the book details, price, and available stock.' : 'Add a new title to the BookHaven collection.'; ?></p>
+        </header>
 
         <?php if ($flash !== null): ?>
             <div class="auth-alert auth-alert-<?php echo e($flash['type']); ?>" role="status"><?php echo e($flash['message']); ?></div>
@@ -291,6 +292,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <?php endif; ?>
     </main>
 
-    <?php include __DIR__ . '/../../includes/footer.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin-footer.php'; ?>
 </body>
 </html>

@@ -53,23 +53,23 @@ $books = $stmt->fetchAll();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book Inventory | <?php echo e(APP_NAME); ?></title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/style.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/header.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/navbar.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/header.css?v=admin-design-3">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/navbar.css?v=admin-design-3">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/admin-shell.css?v=admin-design-3">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/footer.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/authentication/css/auth.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/book_stock/book_stock.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>modules/book_stock/book_stock.css?v=admin-book-heading-2">
 </head>
 <body>
-    <?php include __DIR__ . '/../../includes/header.php'; ?>
-    <?php include __DIR__ . '/../../includes/navbar.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin-header.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin-navbar.php'; ?>
 
     <main class="page-main auth-dashboard-wrap book-stock-page">
-        <section class="auth-panel">
-            <p class="book-stock-breadcrumb"><a href="<?php echo e(BASE_URL . 'modules/admin_dashboard/dashboard.php'); ?>">Admin Dashboard</a></p>
+        <header class="book-stock-heading">
             <h1>Book Inventory</h1>
             <p class="book-stock-intro">Manage book details, prices, and stock quantities.</p>
             <a class="auth-btn book-stock-add-link" href="<?php echo e(BASE_URL . 'modules/book_stock/add.php'); ?>">Add New Book</a>
-        </section>
+        </header>
 
         <?php if ($flash !== null): ?>
             <div class="auth-alert auth-alert-<?php echo e($flash['type']); ?>" role="status"><?php echo e($flash['message']); ?></div>
@@ -112,6 +112,6 @@ $books = $stmt->fetchAll();
         </section>
     </main>
 
-    <?php include __DIR__ . '/../../includes/footer.php'; ?>
+    <?php include __DIR__ . '/../../includes/admin-footer.php'; ?>
 </body>
 </html>

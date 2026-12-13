@@ -177,3 +177,38 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Add-to-cart feedback message */
+
+.cart-feedback {
+    width: 90%;
+    max-width: 1150px;
+    margin: 24px auto 0;
+    padding: 18px 20px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.cart-feedback.success {
+    background: #EAF7F1;
+    color: #087A56;
+    border-color: #A8E1C9;
+    font-weight: 700;
+}
+
+.cart-feedback.error {
+    background: #FCEFED;
+    color: #963B32;
+    border-color: #EBC5BF;
+}
+
+.cart-feedback.info {
+    background: #FBF5E8;
+    color: #765A24;
+    border-color: #E7D4A9;
+}
+

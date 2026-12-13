@@ -1,0 +1,159 @@
+/* Admin shell follows the BookHaven public header and footer palette. */
+
+.admin-header-container {
+    min-height: 100px;
+}
+
+.admin-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-left: auto;
+}
+
+.admin-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    color: var(--text-primary);
+    line-height: 1.25;
+}
+
+.admin-identity strong {
+    font-size: 14px;
+}
+
+.admin-identity small {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.admin-header-actions .admin-logout {
+    min-height: 40px;
+    padding: 0 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--primary);
+    border-radius: 4px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.admin-header-actions .admin-logout:hover {
+    background: var(--primary-dark);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.admin-navbar-container {
+    gap: 42px;
+}
+
+.admin-navbar .admin-nav-link,
+.admin-nav-dropdown > summary {
+    min-height: 68px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #2B2118;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.admin-navbar .admin-nav-link {
+    position: relative;
+}
+
+.admin-navbar .admin-nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 13px;
+    width: 0;
+    height: 2px;
+    background: #B08D57;
+    transition: width 0.2s ease;
+}
+
+.admin-navbar .admin-nav-link:hover::after,
+.admin-navbar .admin-nav-link.active::after {
+    width: 100%;
+}
+
+.admin-nav-dropdown {
+    position: relative;
+}
+
+.admin-nav-dropdown > summary {
+    list-style: none;
+}
+
+.admin-nav-dropdown > summary::-webkit-details-marker {
+    display: none;
+}
+
+.admin-nav-dropdown > summary:hover,
+.admin-nav-dropdown[open] > summary {
+    color: var(--primary);
+}
+
+.admin-dropdown-menu {
+    position: absolute;
+    top: calc(100% - 5px);
+    left: -14px;
+    z-index: 1200;
+    min-width: 205px;
+    padding: 8px;
+    border: 1px solid #DCCBB0;
+    background: #FFFCF6;
+    box-shadow: 0 10px 24px rgba(43, 33, 24, 0.16);
+}
+
+.admin-dropdown-menu a {
+    display: block;
+    padding: 11px 12px;
+    color: #2B2118;
+    font-family: 'Lora', Georgia, serif;
+    font-size: 13px;
+    line-height: 1.4;
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.admin-dropdown-menu a:hover,
+.admin-dropdown-menu a:focus-visible {
+    background: #F6EFE2;
+    color: var(--primary);
+}
+
+.admin-sales-menu {
+    min-width: 275px;
+}
+
+.admin-footer .footer-section a {
+    line-height: 1.7;
+}
+
+@media (max-width: 700px) {
+    .admin-navbar-container {
+        gap: 24px;
+    }
+
+    .admin-navbar .admin-nav-link,
+    .admin-nav-dropdown > summary {
+        min-height: 58px;
+        font-size: 12px;
+    }
+}

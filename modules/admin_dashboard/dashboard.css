@@ -3,6 +3,10 @@
     gap: 1.25rem;
 }
 
+.admin-profile-form {
+    max-width: 560px;
+}
+
 .admin-section h2 {
     margin-bottom: 1rem;
     color: #241e18;
