@@ -1,341 +1,305 @@
 
+
 <?php
-session_start();
+require_once __DIR__ . '/../../includes/bootstrap.php';
 
-require_once "../dbconfig/database.php";
-require_once "../email/send_receipt_email.php";
+// Only logged-in members can make payments.
+if (!isMemberSession()) {
+    redirect(BASE_URL . 'modules/authentication/login.php?redirect=checkout');
+}
 
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-// Temporary test account: John
-$user_id = 1;
+$user_id = (int) $_SESSION['user_id'];
 
 $payment_method = $_POST['payment_method'] ?? '';
 $payment_result = $_POST['payment_result'] ?? '';
 
-$email_status = "";
+$email_status = '';
 $payment_succeeded = false;
 $receipt_number = null;
 $transaction_id = null;
 $total = 0;
 
+$message = '';
+$color = 'red';
+
 if (
     !in_array($payment_method, ['Dummy Card', 'Online Banking'], true) ||
     !in_array($payment_result, ['success', 'failed'], true)
 ) {
-    die("Invalid payment information.");
+    die('Invalid payment information.');
 }
 
 try {
+    $pdo->beginTransaction();
 
-    $conn->begin_transaction();
+    // 1. Find and lock the member's active cart.
+    $cart_id = findActiveCartId($pdo);
 
-    // 1. Find the member's active cart
-    $stmt = $conn->prepare(
-        "SELECT cart_id FROM carts
-         WHERE user_id = ? AND status = 'active'
-         LIMIT 1 FOR UPDATE"
-    );
-
-    $stmt->bind_param("i", $user_id);
-    $stmt->execute();
-
-    $cart = $stmt->get_result()->fetch_assoc();
-
-    if (!$cart) {
-        throw new Exception("No active shopping cart found.");
+    if ($cart_id === null) {
+        throw new RuntimeException('No active shopping cart found.');
     }
 
-    $cart_id = (int)$cart['cart_id'];
+    $stmt = $pdo->prepare("
+        SELECT cart_id
+        FROM carts
+        WHERE cart_id = :cart_id
+          AND user_id = :user_id
+          AND status = 'active'
+        FOR UPDATE
+    ");
+    $stmt->execute([
+        'cart_id' => $cart_id,
+        'user_id' => $user_id
+    ]);
 
-    // 2. Retrieve cart books and lock stock records
-    $stmt = $conn->prepare(
-        "SELECT
+    if (!$stmt->fetch()) {
+        throw new RuntimeException('Your active cart could not be found.');
+    }
+
+    // 2. Retrieve cart items and lock the book records.
+    $stmt = $pdo->prepare("
+        SELECT
             b.book_id,
             b.title,
             b.price,
             b.stock_quantity,
             ci.quantity
-         FROM cart_items ci
-         JOIN books b ON ci.book_id = b.book_id
-         WHERE ci.cart_id = ?
-         FOR UPDATE"
-    );
+        FROM cart_items ci
+        INNER JOIN books b ON b.book_id = ci.book_id
+        WHERE ci.cart_id = :cart_id
+        FOR UPDATE
+    ");
 
-    $stmt->bind_param("i", $cart_id);
-    $stmt->execute();
+    $stmt->execute(['cart_id' => $cart_id]);
+    $items = $stmt->fetchAll();
 
-    $result = $stmt->get_result();
+    if (empty($items)) {
+        throw new RuntimeException('Your shopping cart is empty.');
+    }
 
-    $items = [];
-    $total = 0;
+    // 3. Validate stock and calculate the total.
+    $total_cents = 0;
 
-    while ($row = $result->fetch_assoc()) {
+    foreach ($items as $item) {
+        $quantity = (int) $item['quantity'];
+        $stock = (int) $item['stock_quantity'];
 
-        if (
-            $row['quantity'] <= 0 ||
-            $row['stock_quantity'] < $row['quantity']
-        ) {
-            throw new Exception(
-                "Insufficient stock for " . $row['title']
+        if ($quantity <= 0 || $stock < $quantity) {
+            throw new RuntimeException(
+                'Insufficient stock for ' . $item['title']
             );
         }
 
-        $items[] = $row;
-
-        $total +=
-            (float)$row['price'] * (int)$row['quantity'];
+        $total_cents += (int) round((float) $item['price'] * 100)
+            * $quantity;
     }
 
-    if (count($items) === 0) {
-        throw new Exception("Your shopping cart is empty.");
-    }
+    $total = $total_cents / 100;
 
-    // 3. Create transaction record
-    $stmt = $conn->prepare(
-        "INSERT INTO transactions
-         (user_id, total_amount, status)
-         VALUES (?, ?, 'pending')"
-    );
+    // 4. Create the transaction.
+    $stmt = $pdo->prepare("
+        INSERT INTO transactions (user_id, total_amount, status)
+        VALUES (:user_id, :total, 'pending')
+    ");
 
-    $stmt->bind_param("id", $user_id, $total);
-    $stmt->execute();
+    $stmt->execute([
+        'user_id' => $user_id,
+        'total' => $total
+    ]);
 
-    $transaction_id = $conn->insert_id;
+    $transaction_id = (int) $pdo->lastInsertId();
 
-    // 4. Record purchased books
-    $stmt = $conn->prepare(
-        "INSERT INTO transaction_items
-         (transaction_id, book_id, quantity,
-          unit_price_at_purchase)
-         VALUES (?, ?, ?, ?)"
-    );
+    // 5. Record purchased books.
+    $stmt = $pdo->prepare("
+        INSERT INTO transaction_items
+        (transaction_id, book_id, quantity, unit_price_at_purchase)
+        VALUES (:transaction_id, :book_id, :quantity, :price)
+    ");
 
     foreach ($items as $item) {
-
-        $book_id = (int)$item['book_id'];
-        $quantity = (int)$item['quantity'];
-        $price = (float)$item['price'];
-
-        $stmt->bind_param(
-            "iiid",
-            $transaction_id,
-            $book_id,
-            $quantity,
-            $price
-        );
-
-        $stmt->execute();
+        $stmt->execute([
+            'transaction_id' => $transaction_id,
+            'book_id' => (int) $item['book_id'],
+            'quantity' => (int) $item['quantity'],
+            'price' => (float) $item['price']
+        ]);
     }
 
-    // 5. Determine dummy payment result
-    if ($payment_result === 'success') {
-        $status = 'successful';
-    } else {
-        $status = 'failed';
-    }
+    // 6. Record payment status.
+    $status = ($payment_result === 'success')
+        ? 'successful'
+        : 'failed';
 
-    // 6. Record payment information
-    $stmt = $conn->prepare(
-        "INSERT INTO payments
-         (transaction_id, payment_method,
-          payment_status, payment_date)
-         VALUES (?, ?, ?, NOW())"
-    );
+    $stmt = $pdo->prepare("
+        INSERT INTO payments
+        (transaction_id, payment_method, payment_status, payment_date)
+        VALUES (:transaction_id, :method, :status, NOW())
+    ");
 
-    $stmt->bind_param(
-        "iss",
-        $transaction_id,
-        $payment_method,
-        $status
-    );
+    $stmt->execute([
+        'transaction_id' => $transaction_id,
+        'method' => $payment_method,
+        'status' => $status
+    ]);
 
-    $stmt->execute();
-
-    // 7. Handle successful payment
+    // 7. Process successful or failed payment.
     if ($payment_result === 'success') {
 
-        // Deduct stock only after successful payment
-        $stmt = $conn->prepare(
-            "UPDATE books
-             SET stock_quantity = stock_quantity - ?
-             WHERE book_id = ?
-             AND stock_quantity >= ?"
-        );
+        // Deduct stock only after successful payment.
+        $stmt = $pdo->prepare("
+            UPDATE books
+            SET stock_quantity = stock_quantity - :quantity
+            WHERE book_id = :book_id
+              AND stock_quantity >= :required
+        ");
 
         foreach ($items as $item) {
+            $quantity = (int) $item['quantity'];
 
-            $book_id = (int)$item['book_id'];
-            $quantity = (int)$item['quantity'];
+            $stmt->execute([
+                'quantity' => $quantity,
+                'book_id' => (int) $item['book_id'],
+                'required' => $quantity
+            ]);
 
-            $stmt->bind_param(
-                "iii",
-                $quantity,
-                $book_id,
-                $quantity
-            );
-
-            $stmt->execute();
-
-            if ($stmt->affected_rows !== 1) {
-                throw new Exception(
-                    "Stock update failed. Please try again."
+            if ($stmt->rowCount() !== 1) {
+                throw new RuntimeException(
+                    'Stock update failed. Please try again.'
                 );
             }
         }
 
-        // Update transaction status
-        $stmt = $conn->prepare(
-            "UPDATE transactions
-             SET status = 'completed'
-             WHERE transaction_id = ?"
-        );
+        // Mark transaction as completed.
+        $stmt = $pdo->prepare("
+            UPDATE transactions
+            SET status = 'completed'
+            WHERE transaction_id = :transaction_id
+        ");
+        $stmt->execute(['transaction_id' => $transaction_id]);
 
-        $stmt->bind_param("i", $transaction_id);
-        $stmt->execute();
+        // 8. Generate and save the receipt.
+        $receipt_number = 'RCP-' . date('Ymd') . '-'
+            . str_pad((string) $transaction_id, 6, '0', STR_PAD_LEFT);
 
-        // 8. Generate unique receipt number
-        $receipt_number = 'RCP-' .
-            date('Ymd') . '-' .
-            str_pad($transaction_id, 6, '0', STR_PAD_LEFT);
+        $stmt = $pdo->prepare("
+            INSERT INTO receipts (transaction_id, receipt_number)
+            VALUES (:transaction_id, :receipt_number)
+        ");
 
-        $stmt = $conn->prepare(
-            "INSERT INTO receipts
-             (transaction_id, receipt_number)
-             VALUES (?, ?)"
-        );
+        $stmt->execute([
+            'transaction_id' => $transaction_id,
+            'receipt_number' => $receipt_number
+        ]);
 
-        $stmt->bind_param(
-            "is",
-            $transaction_id,
-            $receipt_number
-        );
+        // Mark the shopping cart as completed.
+        $stmt = $pdo->prepare("
+            UPDATE carts
+            SET status = 'completed'
+            WHERE cart_id = :cart_id
+              AND user_id = :user_id
+        ");
 
-        $stmt->execute();
+        $stmt->execute([
+            'cart_id' => $cart_id,
+            'user_id' => $user_id
+        ]);
 
-        // Mark cart as completed
-        $stmt = $conn->prepare(
-            "UPDATE carts
-             SET status = 'completed'
-             WHERE cart_id = ?"
-        );
-
-        $stmt->bind_param("i", $cart_id);
-        $stmt->execute();
-
-        // Commit successful payment
-        $conn->commit();
+        $pdo->commit();
 
         $payment_succeeded = true;
-
-        $message = "Payment successful!";
-        $color = "green";
+        $message = 'Payment successful!';
+        $color = 'green';
 
     } else {
 
-        // Failed payment:
-        // No stock deduction and no receipt generation
+        // Failed payment: no stock deduction or receipt.
+        $stmt = $pdo->prepare("
+            UPDATE transactions
+            SET status = 'failed'
+            WHERE transaction_id = :transaction_id
+        ");
 
-        $stmt = $conn->prepare(
-            "UPDATE transactions
-             SET status = 'failed'
-             WHERE transaction_id = ?"
-        );
+        $stmt->execute(['transaction_id' => $transaction_id]);
 
-        $stmt->bind_param("i", $transaction_id);
-        $stmt->execute();
+        $pdo->commit();
 
-        // Commit failed payment record
-        $conn->commit();
-
-        $message = "Payment failed. Please try again.";
-        $color = "red";
-
+        $message = 'Payment failed. Please try again.';
+        $color = 'red';
     }
 
 } catch (Throwable $e) {
 
-    // Roll back database changes if an error occurs
-    try {
-        $conn->rollback();
-    } catch (Throwable $rollbackError) {
-        // Ignore rollback errors
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
     }
 
-    $message = "Error: " . $e->getMessage();
-    $color = "red";
+    error_log('Payment processing error: ' . $e->getMessage());
 
+    $message = ($e instanceof RuntimeException)
+        ? $e->getMessage()
+        : 'An error occurred while processing your payment. Please try again.';
+
+    $color = 'red';
     $receipt_number = null;
     $transaction_id = null;
     $payment_succeeded = false;
 }
 
-// 9. Send email only after successful payment is committed
+// 9. Send receipt email only after successful payment is committed.
 if ($payment_succeeded) {
-
     try {
+        $stmt = $pdo->prepare("
+            SELECT name, email
+            FROM users
+            WHERE user_id = :user_id
+        ");
 
-        $stmt = $conn->prepare(
-            "SELECT name, email
-             FROM users
-             WHERE user_id = ?"
-        );
+        $stmt->execute(['user_id' => $user_id]);
+        $customer = $stmt->fetch();
 
-        $stmt->bind_param("i", $user_id);
-        $stmt->execute();
+        // The email helper will be added to the payment module.
+        $email_file = __DIR__ . '/send_receipt_email.php';
 
-        $customer = $stmt->get_result()->fetch_assoc();
+        if (
+            $customer &&
+            filter_var($customer['email'], FILTER_VALIDATE_EMAIL) &&
+            is_file($email_file)
+        ) {
+            require_once $email_file;
 
-        if ($customer && filter_var(
-            $customer['email'],
-            FILTER_VALIDATE_EMAIL
-        )) {
+            if (function_exists('sendReceiptEmail')) {
+                $email_sent = sendReceiptEmail(
+                    $customer['email'],
+                    $customer['name'],
+                    $receipt_number,
+                    $total
+                );
 
-            $email_sent = sendReceiptEmail(
-                $customer['email'],
-                $customer['name'],
-                $receipt_number,
-                $total
-            );
-
-            if ($email_sent) {
-
-                $email_status =
-                    "Purchase confirmation email sent successfully!";
-
+                $email_status = $email_sent
+                    ? 'Purchase confirmation email sent successfully!'
+                    : 'Payment successful, but email could not be sent.';
             } else {
-
-                $email_status =
-                    "Payment successful, but email could not be sent.";
-
+                $email_status = 'Payment successful, but email helper is not configured.';
             }
-
         } else {
-
-            $email_status =
-                "Payment successful, but customer email was not found.";
-
+            $email_status = 'Payment successful, but customer email or email helper was not found.';
         }
 
     } catch (Throwable $emailError) {
-
-        $email_status =
-            "Payment successful, but email notification failed.";
-
+        error_log('Receipt email error: ' . $emailError->getMessage());
+        $email_status = 'Payment successful, but email notification failed.';
     }
 }
-
-$conn->close();
 ?>
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Payment Result</title>
 
     <style>
-
         body {
             font-family: Arial, sans-serif;
             background: #f1f4f9;
@@ -353,7 +317,7 @@ $conn->close();
         }
 
         h1 {
-            color: <?php echo $color; ?>;
+            color: <?php echo htmlspecialchars($color); ?>;
         }
 
         .email-status {
@@ -373,53 +337,31 @@ $conn->close();
             text-decoration: none;
             border-radius: 6px;
         }
-
     </style>
-
 </head>
 
 <body>
-
 <div class="result">
 
-    <h1>
-        <?php echo htmlspecialchars($message); ?>
-    </h1>
+    <h1><?php echo htmlspecialchars($message); ?></h1>
 
     <?php if ($transaction_id): ?>
-
-        <p>
-            Transaction ID:
-            <?php echo (int)$transaction_id; ?>
-        </p>
-
+        <p>Transaction ID: <?php echo (int) $transaction_id; ?></p>
     <?php endif; ?>
 
     <?php if ($receipt_number): ?>
-
-        <p>
-            Receipt Number:
-            <?php echo htmlspecialchars($receipt_number); ?>
-        </p>
-
-        <p>
-            Total Paid:
-            RM <?php echo number_format($total, 2); ?>
-        </p>
-
+        <p>Receipt Number: <?php echo htmlspecialchars($receipt_number); ?></p>
+        <p>Total Paid: RM <?php echo number_format($total, 2); ?></p>
     <?php endif; ?>
 
-    <?php if (!empty($email_status)): ?>
-
+    <?php if ($email_status !== ''): ?>
         <div class="email-status">
             <?php echo htmlspecialchars($email_status); ?>
         </div>
-
     <?php endif; ?>
 
     <a href="checkout.php">Back to Checkout</a>
 
 </div>
-
 </body>
 </html>
