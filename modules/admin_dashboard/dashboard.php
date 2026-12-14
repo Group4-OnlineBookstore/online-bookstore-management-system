@@ -121,6 +121,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </section>
 
         <section class="auth-panel admin-section">
+            <h2>Registered Members</h2>
+            <p class="auth-subtitle">View member contact and profile details.</p>
+            <div class="admin-navigation-links">
+                <a href="<?php echo e(BASE_URL . 'modules/admin_dashboard/members.php'); ?>">View Registered Members</a>
+            </div>
+        </section>
+
+        <section class="auth-panel admin-section">
             <h2>Transactions and Sales</h2>
             <div class="admin-navigation-links">
                 <a href="<?php echo e(BASE_URL . 'modules/transactions_analytics/transactions.php'); ?>">Transaction Management</a>

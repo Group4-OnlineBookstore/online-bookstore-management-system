@@ -34,3 +34,30 @@
     background: #6e2230;
     color: #ffffff;
 }
+
+.admin-members-table-wrap {
+    overflow-x: auto;
+}
+
+.admin-members-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-members-table th,
+.admin-members-table td {
+    padding: 0.85rem 0.75rem;
+    border-bottom: 1px solid #e7ddcf;
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.admin-members-table th {
+    background: #f7f2ea;
+    color: #2b2118;
+}
+
+.admin-members-table td a {
+    color: #6e2230;
+}
