@@ -26,13 +26,8 @@
 }
 
 .navbar-container .navbar-cart {
-    margin-left: auto;
     gap: 8px;
     white-space: nowrap;
-}
-
-.navbar-container .navbar-cart::after {
-    display: none;
 }
 
 .navbar-cart-count {

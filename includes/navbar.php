@@ -41,6 +41,7 @@ $cartCount = isset($pdo) ? getCartCount($pdo) : 0;
 
         <a href="<?php echo e(BASE_URL . 'modules/shopping_cart/cart.php'); ?>"
            class="navbar-cart<?php echo $isCart ? ' active' : ''; ?>"
+           style="margin-left: 0;"
            <?php echo $isCart ? 'aria-current="page"' : ''; ?>
            aria-label="Shopping Cart, <?php echo (int) $cartCount; ?> items">CART (<?php echo (int) $cartCount; ?>)</a>
     </div>

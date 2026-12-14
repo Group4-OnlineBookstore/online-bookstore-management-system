@@ -2,6 +2,7 @@
 $adminScriptPath = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
 $onBookPage = strpos($adminScriptPath, '/modules/book_stock/') !== false;
 $onAdminDashboard = strpos($adminScriptPath, '/modules/admin_dashboard/dashboard.php') !== false;
+$onMembersPage = strpos($adminScriptPath, '/modules/admin_dashboard/members.php') !== false;
 ?>
 <nav class="main-navbar admin-navbar" aria-label="Admin navigation">
     <div class="navbar-container admin-navbar-container">
@@ -13,6 +14,12 @@ $onAdminDashboard = strpos($adminScriptPath, '/modules/admin_dashboard/dashboard
         <a class="admin-nav-link<?php echo $onBookPage ? ' active' : ''; ?>"
            href="<?php echo e(BASE_URL . 'modules/book_stock/inventory.php'); ?>">
             Books
+        </a>
+
+        <a class="admin-nav-link<?php echo $onMembersPage ? ' active' : ''; ?>"
+           href="<?php echo e(BASE_URL . 'modules/admin_dashboard/members.php'); ?>"
+           <?php echo $onMembersPage ? 'aria-current="page"' : ''; ?>>
+            Registered Members
         </a>
 
         <details class="admin-nav-dropdown">
