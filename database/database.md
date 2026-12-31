@@ -17,7 +17,8 @@ The `database/` folder contains the following files:
 |---|---|
 | `bookstore.sql` | Creates the database and all eight tables, including primary keys, foreign keys and indexes. |
 | `sample_data.sql` | Inserts sample records into all eight tables for development and testing. |
-| `README.md` | Provides database setup and import instructions. |
+| `database.md` | Provides database setup and import instructions. |
+| `.htaccess` | Blocks access to this folder through the web server. |
 
 ## 3. Database Tables
 
