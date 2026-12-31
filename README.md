@@ -48,12 +48,36 @@ payments, and administrators to manage bookstore operations.
 
 ## Installation
 
-1. Clone this repository.
-2. Place the project folder inside XAMPP's htdocs directory.
-3. Start Apache and MySQL using XAMPP.
-4. Import the database SQL file using phpMyAdmin.
-5. Configure the database connection.
-6. Open http://localhost/online-bookstore-management-system/
+You need XAMPP with PHP 8.0 or later.
+
+1. Clone this repository into XAMPP's `htdocs` folder. Keep the folder name `online-bookstore-management-system`, because `BASE_URL` in `config/app.php` depends on it.
+2. Start **Apache** and **MySQL** in the XAMPP Control Panel.
+3. Open `http://localhost/phpmyadmin/`, select **Import**, and import these files in order:
+   1. `database/bookstore.sql` creates the database and its tables. **It deletes any existing project data.**
+   2. `database/sample_data.sql` adds sample books, accounts and transactions. Import it once only.
+4. Check the connection settings in `config/database.php`. The defaults match a new XAMPP installation (user `root`, no password).
+5. Optional: set up receipt emails, as described below.
+6. Open `http://localhost/online-bookstore-management-system/`.
+
+Test accounts are listed in `database/database.md`.
+
+### Receipt Emails (Optional)
+
+Purchases work without this step, but no email is sent.
+
+1. Create a Gmail App Password for the sending account. Do not use the normal Gmail password.
+2. Create `config/mail.local.php`:
+
+   ```php
+   <?php
+
+   return [
+       'username' => 'your-email@gmail.com',
+       'password' => 'your-gmail-app-password'
+   ];
+   ```
+
+Git ignores this file. Never upload it or share the password.
 
 ## Project Team
 
