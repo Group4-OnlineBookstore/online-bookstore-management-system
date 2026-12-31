@@ -73,39 +73,6 @@ $stmt = $pdo->prepare("
 $stmt->execute(['user_id' => $userId]);
 $transactions = $stmt->fetchAll();
 
-$receipt = null;
-$receiptItems = [];
-$receiptTransactionId = filter_input(INPUT_GET, 'receipt', FILTER_VALIDATE_INT);
-if ($receiptTransactionId !== null && $receiptTransactionId !== false && $receiptTransactionId > 0) {
-    $stmt = $pdo->prepare("
-        SELECT t.transaction_id, t.transaction_date, t.total_amount, t.status,
-               p.payment_method, p.payment_status, r.receipt_number, r.issued_at
-        FROM transactions t
-        INNER JOIN receipts r ON r.transaction_id = t.transaction_id
-        LEFT JOIN payments p ON p.transaction_id = t.transaction_id
-        WHERE t.transaction_id = :transaction_id AND t.user_id = :user_id
-        LIMIT 1
-    ");
-    $stmt->execute([
-        'transaction_id' => $receiptTransactionId,
-        'user_id' => $userId,
-    ]);
-    $receipt = $stmt->fetch();
-
-    if ($receipt) {
-        $stmt = $pdo->prepare("
-            SELECT b.title, i.quantity, i.unit_price_at_purchase
-            FROM transaction_items i
-            INNER JOIN books b ON b.book_id = i.book_id
-            WHERE i.transaction_id = :transaction_id
-            ORDER BY i.transaction_item_id
-        ");
-        $stmt->execute(['transaction_id' => $receiptTransactionId]);
-        $receiptItems = $stmt->fetchAll();
-    } else {
-        http_response_code(404);
-    }
-}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -195,7 +162,7 @@ if ($receiptTransactionId !== null && $receiptTransactionId !== false && $receip
                                     </td>
                                     <td>
                                         <?php if ($transaction['receipt_number'] !== null): ?>
-                                            <a href="<?php echo e(BASE_URL . 'modules/member_dashboard/dashboard.php?receipt=' . (int) $transaction['transaction_id']); ?>">
+                                            <a href="<?php echo e(BASE_URL . 'modules/member_dashboard/receipt.php?receipt=' . (int) $transaction['transaction_id']); ?>">
                                                 View receipt
                                             </a>
                                         <?php else: ?>
@@ -212,48 +179,6 @@ if ($receiptTransactionId !== null && $receiptTransactionId !== false && $receip
             <?php endif; ?>
         </section>
 
-        <?php if ($receiptTransactionId !== null && $receiptTransactionId !== false && $receiptTransactionId > 0): ?>
-            <section class="auth-panel member-section member-receipt" id="receipt">
-                <?php if ($receipt): ?>
-                    <div class="member-receipt-heading">
-                        <div class="member-receipt-brand" aria-label="<?php echo e(APP_NAME); ?>">
-                            <span class="logo-mark" aria-hidden="true">B</span>
-                            <span class="logo-name"><?php echo e(APP_NAME); ?></span>
-                        </div>
-                        <h2>Purchase Receipt</h2>
-                    </div>
-                    <p class="member-receipt-number">Receipt <?php echo e($receipt['receipt_number']); ?></p>
-                    <p>Issued at <?php echo e($receipt['issued_at']); ?></p>
-                    <p>Transaction <?php echo e($receipt['status']); ?></p>
-                    <dl class="member-receipt-meta">
-                        <div><dt>Member</dt><dd><?php echo e($_SESSION['user_name']); ?></dd></div>
-                        <div><dt>Transaction</dt><dd>#<?php echo e($receipt['transaction_id']); ?></dd></div>
-                        <div><dt>Transaction Date Time</dt><dd><?php echo e($receipt['transaction_date']); ?></dd></div>
-                        <div><dt>Payment Method</dt><dd><?php echo e($receipt['payment_method'] ?? 'Not recorded'); ?></dd></div>
-                    </dl>
-                    <div class="member-table-wrap">
-                        <table class="member-table">
-                            <thead><tr><th>Book</th><th>Quantity</th><th>Unit price</th><th>Subtotal</th></tr></thead>
-                            <tbody>
-                                <?php foreach ($receiptItems as $item): ?>
-                                    <tr>
-                                        <td><?php echo e($item['title']); ?></td>
-                                        <td><?php echo e($item['quantity']); ?></td>
-                                        <td>RM <?php echo e(number_format((float) $item['unit_price_at_purchase'], 2)); ?></td>
-                                        <td>RM <?php echo e(number_format((float) $item['unit_price_at_purchase'] * (int) $item['quantity'], 2)); ?></td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            </tbody>
-                            <tfoot><tr><th colspan="3">Total</th><th>RM <?php echo e(number_format((float) $receipt['total_amount'], 2)); ?></th></tr></tfoot>
-                        </table>
-                    </div>
-                <?php else: ?>
-                    <h2>Receipt Not Found</h2>
-                    <p>This receipt is unavailable or does not belong to your account.</p>
-                <?php endif; ?>
-                <p class="member-back-link"><a href="<?php echo e(BASE_URL . 'modules/member_dashboard/dashboard.php#transactions'); ?>">Close</a></p>
-            </section>
-        <?php endif; ?>
     </main>
 
     <?php include __DIR__ . '/../../includes/footer.php'; ?>
