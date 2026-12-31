@@ -1,5 +1,3 @@
-
-
 <?php
 
 require_once __DIR__ . '/../../includes/bootstrap.php';
@@ -159,8 +157,6 @@ try {
 
         foreach ($items as $item) {
             $quantity = (int) $item['quantity'];
-
-            $quantity = (int) $item['quantity'];
             $book_id = (int) $item['book_id'];
 
             $stmt->execute([
@@ -250,11 +246,6 @@ try {
 // 8. Send receipt email only after successful database commit
 if ($payment_succeeded) {
     try {
-        $stmt = $pdo->prepare("
-            SELECT name, email
-            FROM users
-            WHERE user_id = :user_id
-        ");
 
         $stmt = $pdo->prepare("
             SELECT name, email
