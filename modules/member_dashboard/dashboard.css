@@ -109,6 +109,19 @@
     margin-top: 1.25rem;
 }
 
+.member-receipt-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.member-receipt-actions a {
+    color: #6e2230;
+    font-weight: 700;
+}
+
 @media (max-width: 600px) {
     .member-table th,
     .member-table td {
@@ -121,5 +134,43 @@
     }
     .member-receipt-brand {
         justify-self: center;
+    }
+}
+
+@media print {
+    @page {
+        margin: 15mm;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .site-header,
+    .main-navbar,
+    .site-footer,
+    .member-receipt-actions {
+        display: none !important;
+    }
+
+    .page-main {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .member-receipt {
+        border: 0;
+        box-shadow: none;
+        padding: 0;
+    }
+
+    .member-table-wrap {
+        overflow: visible;
+    }
+
+    .member-table tr {
+        break-inside: avoid;
     }
 }
